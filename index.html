@@ -2,7 +2,8 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>בריחה מהחושך</title>
 <meta name="claude:search" content="A first-person 3D horror escape game set in an abandoned hospital maze. Find three keys, open the chained iron door and escape a 3D animated monster, with realistic textures, flickering fluorescent lights, 3D spatial screams and jumpscares. Similar to Slender, Outlast or Backrooms style games. Hebrew interface, keyboard or touch.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="בריחה מהחושך">
 <style>
 :root{--bg:#000;--fg:#e8e0d0;--red:#b3121a;color-scheme:dark}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -13,7 +14,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #stam i{background:#c9a24a}#bat i{background:#8fd18f}
 #js{position:fixed;inset:0;display:none;z-index:20;background:#000}#js.on{display:block}
 #js canvas{width:100%;height:100%;object-fit:cover}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.92);z-index:25;text-align:center;padding:24px;gap:14px}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:rgba(0,0,0,.92);z-index:25;text-align:center;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));gap:14px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+button{touch-action:manipulation}
+#set{position:fixed;z-index:16;display:none;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(12px,env(safe-area-inset-left,0px));width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;background:#000a;border:2px solid #fff5}
+#setp{z-index:42}#setp .opts{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}#setp .opts button{width:100%}
+#ios{font-size:13px;color:#ffd36a;display:none}
 h1{color:var(--red);font-size:44px;margin:0;text-shadow:0 0 22px #700;letter-spacing:1px}
 .ov p{max-width:520px;line-height:1.6;color:#cfc6b6;margin:0}
 button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:14px 34px;font-size:22px;font-family:inherit}
@@ -72,9 +78,12 @@ button:disabled{opacity:.45}
 <div id="menu" class="ov"><h1>בריחה מהחושך</h1>
 <p>התעוררת במחלקה סגורה של בית חולים נטוש. מצא 3 מפתחות, פתח את דלת הברזל ותברח.<br>אתה לא לבד כאן.</p>
 <p style="font-size:14px">🎧 עם אוזניות ובחושך זה הכי מפחיד<br>מחשב: WASD או חצים ללכת, חצים ימינה/שמאלה להסתובב, עכבר להסתכל (לחץ על המסך), Shift ריצה, F פנס, C מצלמות אבטחה<br>נייד: מקל שמאלי, גרירה בצד ימין, כפתורים<br>הפנס מושך אותו אליך. הסוללה נגמרת.<br>במחשב: X רנטגן, N ראיית לילה, 1-8 מצלמות (אחרי שקונים בחנות)</p>
-<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled>טוען...</button><button id="shopb" class="sec">🛒 חנות</button></div><button id="q"></button></div>
+<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled>טוען...</button><button id="shopb" class="sec">🛒 חנות</button></div><div class="row"><button id="q" class="sec"></button><button id="fsb" class="sec">⛶ מסך מלא</button></div><div id="ios">באייפון: לחוויה במסך מלא לחצו על כפתור השיתוף ואז "הוספה למסך הבית"</div></div>
+<button id="set" aria-label="הגדרות">⚙️</button>
+<div id="setp" class="ov" style="display:none"><h1 style="font-size:32px">הגדרות</h1><div class="opts"><button id="q2" class="sec"></button><button id="fs2" class="sec">⛶ מסך מלא</button><button id="setx">חזרה למשחק</button></div></div>
 <div id="shop" class="ov" style="display:none"><h1 style="font-size:36px">חנות</h1><div class="ptsbig" id="spts"></div><p>נקודות מקבלים על כל מפתח, על כל דקה שנשארים בחיים, והכי הרבה על בריחה. מה שקונים נשאר לתמיד.</p><div class="items" id="items"></div><button id="shopx">חזרה</button></div>
 <div id="end" class="ov" style="display:none;z-index:30"><h1 id="et"></h1><div id="earn"></div><div class="row"><button onclick="location.reload()">שוב</button><button class="sec" id="endshop">🛒 חנות</button></div></div>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -88,8 +97,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const U=p=>(window.ASSETS&&window.ASSETS[p])||p,$=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n),rr=(a,b)=>a+Math.random()*(b-a),touch='ontouchstart' in window||navigator.maxTouchPoints>0,fine=matchMedia('(any-pointer:fine)').matches,pureTouch=touch&&!fine;
 let HQ=true;try{const s=localStorage.getItem('hq');if(s)HQ=s=='1'}catch(e){}
-const setQ=()=>$('q').textContent='איכות גרפיקה: '+(HQ?'גבוהה':'נמוכה (מהיר)');setQ();
-$('q').onclick=()=>{HQ=!HQ;try{localStorage.setItem('hq',HQ?'1':'0')}catch(e){};location.reload()};
+const setQ=()=>{const t='איכות גרפיקה: '+(HQ?'גבוהה':'נמוכה (מהיר)');$('q').textContent=t;$('q2').textContent=t};setQ();
 
 // ---------- save & shop ----------
 const SAVE=(()=>{let d={pts:0,own:{},games:0,wins:0};try{const x=JSON.parse(localStorage.getItem('esc_save')||'null');if(x)d=Object.assign(d,x)}catch(e){}return d})();
@@ -130,7 +138,7 @@ r.shadowMap.enabled=HQ;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x010102);sc.fog=new THREE.FogExp2(0x030305,.11);
 const cam=new THREE.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';sc.add(cam);
 const comp=new EffectComposer(r);comp.addPass(new RenderPass(sc,cam));
-const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.35,.5,.92);if(HQ)comp.addPass(bloom);
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.35,.5,.92);comp.addPass(bloom);bloom.enabled=HQ;
 comp.addPass(new OutputPass());
 const FX=new ShaderPass({uniforms:{tDiffuse:{value:null},time:{value:0},grain:{value:.08},ca:{value:.006},red:{value:0},vig:{value:1},xr:{value:0}},
 vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -144,7 +152,19 @@ c=mix(c,vec3(dot(c,vec3(.6,.3,.1))*1.6,c.g*.25,c.b*.25),red);
 float L=dot(c,vec3(.3,.59,.11));vec3 xc=(c.r>c.g*1.8&&c.r>.25)||L>.72?vec3(1.,.15,.05)*(.6+L):vec3(.25,.55,1.)*(L*1.6+.04);c=mix(c,xc,xr);
 gl_FragColor=vec4(max(c,0.),1.);}`});
 comp.addPass(FX);
-function rs(){r.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+function rs(){const w=innerWidth,h=innerHeight;r.setSize(w,h);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,300));window.visualViewport?.addEventListener('resize',rs);rs();
+// resolution follows the phone's speed: drops a little if frames get slow, climbs back when there is room
+let PR=Math.min(devicePixelRatio,HQ?2:1),ema=1/60,prT=0;const maxPR=()=>Math.min(devicePixelRatio,HQ?2:1);
+function setPR(v){PR=v;r.setPixelRatio(v);rs()}
+function applyQ(v){HQ=v;try{localStorage.setItem('hq',v?'1':'0')}catch(e){}bloom.enabled=v;r.shadowMap.enabled=v;sc.traverse(o=>{if(o.isLight&&o.isSpotLight)o.castShadow=v;if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});setPR(maxPR());setQ()}
+$('q').onclick=$('q2').onclick=()=>applyQ(!HQ);
+function goFull(){const d=document.documentElement;try{const q=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?d.webkitRequestFullscreen():null;q?.catch?.(()=>{})}catch(e){}}
+function toggleFull(){if(document.fullscreenElement||document.webkitFullscreenElement){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}else goFull()}
+$('fsb').onclick=$('fs2').onclick=toggleFull;
+const canFull=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)&&document.fullscreenEnabled!==false;
+if(!canFull){$('fsb').hidden=true;$('fs2').hidden=true}
+const iOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+if(iOS&&!navigator.standalone&&!canFull)$('ios').style.display='block';
 
 // ---------- loading ----------
 const LM=new THREE.LoadingManager();let loaded=0,total=0;
@@ -199,12 +219,34 @@ const brass=new THREE.MeshStandardMaterial({color:0xc8a050,metalness:1,roughness
 function keyMesh(){const k=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),brass);ring.position.x=-.13;k.add(ring);
  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.24,8),brass);sh.rotation.z=Math.PI/2;sh.position.x=.04;k.add(sh);
  [.1,.14].forEach(x=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.025,.05,.012),brass);t.position.set(x,-.03,0);k.add(t)});k.scale.setScalar(1.6);return k}
-const keys=far.map(([i,j])=>{const k=keyMesh();k.position.set(cc(i),1.05,cc(j));const l=new THREE.PointLight(0xffc066,2.5,4,2);l.position.y=.2;k.add(l);sc.add(k);return k});
+// items rest on real surfaces: instrument carts or the floor by a wall, with a faint glint
+const glintTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,220,150,.5)');gr.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+ x.strokeStyle='rgba(255,240,210,.9)';x.lineWidth=2;x.beginPath();x.moveTo(32,4);x.lineTo(32,60);x.moveTo(4,32);x.lineTo(60,32);x.stroke();return new THREE.CanvasTexture(c)})();
+const wallSide=(i,j)=>{const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>g[(j+b)*W+i+a]);return ds.length?ds[rnd(ds.length)]:null};
+const itemObst=[],cartM=new THREE.MeshStandardMaterial({color:0x8e8c84,metalness:.85,roughness:.42}),darkM=new THREE.MeshStandardMaterial({color:0x151515,roughness:.6});
+function cart(x,z,ry){const c=new THREE.Group(),bx=(w,h,d,px,py,pz,m=cartM)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);e.position.set(px,py,pz);c.add(e)};
+ bx(.72,.025,.46,0,.86,0);bx(.025,.06,.46,.36,.89,0);bx(.025,.06,.46,-.36,.89,0);bx(.72,.06,.025,0,.89,.23);bx(.72,.06,.025,0,.89,-.23);bx(.7,.02,.44,0,.3,0);
+ [[-.34,-.21],[.34,-.21],[-.34,.21],[.34,.21]].forEach(([px,pz])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.84,6),cartM);l.position.set(px,.45,pz);c.add(l);const w=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),darkM);w.position.set(px,.03,pz);c.add(w)});
+ const cl=new THREE.Mesh(new THREE.PlaneGeometry(.5,.32),new THREE.MeshStandardMaterial({color:0x9aa49c,roughness:.95}));cl.rotation.set(-Math.PI/2,0,rr(-.3,.3));cl.position.set(rr(-.08,.08),.874,0);c.add(cl);
+ c.position.set(x,0,z);c.rotation.y=ry;c.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});sc.add(c);itemObst.push({x0:x-.42,x1:x+.42,z0:z-.42,z1:z+.42})}
+function glint(h,color,size){const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:glintTex,color,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));gs.scale.setScalar(size);gs.position.y=.04;h.add(gs);h.userData.glint=gs}
+const keys=far.map(([i,j],n)=>{const k=new THREE.Group();let x=cc(i),z=cc(j),y=.004;
+ if(n!=1){cart(x,z,rr(0,6.28));y=.876}else{const sd=wallSide(i,j);if(sd){x+=sd[0]*.95;z+=sd[1]*.95}}
+ k.position.set(x,y,z);k.rotation.y=rr(0,6.28);const fb=keyMesh();fb.rotation.x=-Math.PI/2;fb.scale.setScalar(.45);fb.position.y=.012;fb.name='fb';k.add(fb);
+ const l=new THREE.PointLight(0xffc066,.3,1.8,2);l.position.y=.5;k.add(l);glint(k,0xffffff,.1);sc.add(k);return k});
 const bats=open.filter(([i,j])=>i+j>4&&!far.some(f=>f[0]==i&&f[1]==j)).sort(()=>Math.random()-.5).slice(0,5).map(([i,j])=>{
  const b=new THREE.Group(),body=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.22,14),new THREE.MeshStandardMaterial({color:0x151515,metalness:.4,roughness:.4}));b.add(body);
  const band=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.07,14),new THREE.MeshStandardMaterial({color:0x2a9a3a,emissive:0x0a4a12,roughness:.4}));b.add(band);
  const tip=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),new THREE.MeshStandardMaterial({color:0xaaaaaa,metalness:1,roughness:.3}));tip.position.y=.125;b.add(tip);
- b.position.set(cc(i),.12,cc(j));b.rotation.z=Math.PI/2;b.rotation.y=rr(0,6);sc.add(b);return b});
+ const inner=new THREE.Group();[...b.children].forEach(c=>inner.add(c));inner.name='fb';inner.rotation.z=Math.PI/2;inner.scale.setScalar(.55);inner.position.y=.03;b.add(inner);
+ let x=cc(i),z=cc(j);const sd=wallSide(i,j);if(sd){x+=sd[0]*.9;z+=sd[1]*.9}b.position.set(x,0,z);b.rotation.y=rr(0,6.28);glint(b,0x88ff99,.07);sc.add(b);return b});
+function itemModel(file,list,len,mode){total++;new GLTFLoader().load(U(file),gl=>{const m=gl.scene;m.updateMatrixWorld(true);let z0=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+  if(mode=='thin'){if(z0.x<=z0.y&&z0.x<=z0.z)m.rotation.z=Math.PI/2;else if(z0.z<=z0.y&&z0.z<z0.x)m.rotation.x=Math.PI/2}else if(z0.y>=z0.x&&z0.y>=z0.z)m.rotation.z=Math.PI/2;
+  const piv=new THREE.Group();piv.add(m);piv.updateMatrixWorld(true);let sz=new THREE.Box3().setFromObject(piv).getSize(new THREE.Vector3());m.scale.multiplyScalar(len/Math.max(sz.x,sz.z));
+  piv.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(piv),c=bb.getCenter(new THREE.Vector3());m.position.set(m.position.x-c.x,m.position.y-bb.min.y,m.position.z-c.z);
+  m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.material)o.material.roughness=Math.max(.35,o.material.roughness??.5)}});
+  list.forEach((h,n)=>{const fb=h.getObjectByName('fb');if(fb)h.remove(fb);const cl=n?piv.clone(true):piv;cl.name='fb';h.add(cl)});loaded++;prog()},undefined,()=>{loaded++;prog()})}
+itemModel('key.glb',keys,.21,'thin');itemModel('battery.glb',bats,.1,'long');
 // iron exit door with chains and padlock
 const gate=new THREE.Group();{
  const iron=new THREE.MeshStandardMaterial({color:0x3a3530,metalness:.85,roughness:.55,map:wallMat.map});
@@ -220,7 +262,7 @@ const gate=new THREE.Group();{
 {const[i,j]=EX,ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>g[(j+b)*W+i+a]);const[a,b]=ds[0]||[1,0];gate.position.set(cc(i)+a*(T/2-.12),0,cc(j)+b*(T/2-.12));gate.rotation.y=Math.atan2(-a,-b);sc.add(gate)}
 
 // ---------- hospital: wall dressing, rooms, props ----------
-const obst=[],doors=[],PL=[];const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const obst=[...itemObst],doors=[],PL=[];const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const usedC=new Set([...far,...bats.map(b=>[Math.floor(b.position.x/T),Math.floor(b.position.z/T)]),EX,MS,[1,1]].map(([i,j])=>j*W+i));
 const wfaces=[];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){if(g[j*W+i]||(i==EX[0]&&j==EX[1]))continue;for(const[a,b]of D4)if(g[(j+b)*W+i+a])wfaces.push({i,j,a,b,room:roomAt(i,j)})}
 wfaces.sort(()=>Math.random()-.5);
@@ -420,7 +462,7 @@ function director(){if(over||mview>=0||!Object.keys(ghosts).length)return;const 
 let xr=0,xrCd=0,nv=false;
 function xmat(on){MONS.forEach(M=>M.g.traverse(o=>{if(o.isMesh&&o.material){const M=o.material;M.depthTest=!on;M.fog=!on;M.needsUpdate=true;o.renderOrder=on?999:0;
   if(on){o.userData.em=M.emissive.getHex();M.emissive.set(0xff2a10);M.emissiveIntensity=2.5}else if(o.userData.em!==undefined){M.emissive.setHex(o.userData.em);M.emissiveIntensity=1}}}));
- brass.depthTest=!on;brass.fog=!on;brass.needsUpdate=true;keys.forEach(k=>k.traverse(o=>{if(o.isMesh)o.renderOrder=on?998:0}))}
+ keys.forEach(k=>k.traverse(o=>{if(o.isMesh){o.renderOrder=on?998:0;const q=o.material;q.depthTest=!on;q.fog=!on;q.needsUpdate=true}}))}
 function txr(){if(!has('xray')||xr>0||xrCd>0||mview>=0||over)return;xr=5;xmat(true);tone(200,1600,'sine',.4,.35);nz(6000,'highpass',.5,.5,.3)}
 function tnv(){if(!has('nv')||mview>=0||over)return;if(!nv&&bat<=0){m('אין סוללה',1200);return}nv=!nv;if(nv&&torch){torch=false;$('tb').classList.remove('act')}
  $('nb').classList.toggle('act',nv);$('c').classList.toggle('nv',nv);tone(nv?500:1800,nv?1800:500,'sine',.25,.2)}
@@ -448,11 +490,12 @@ addEventListener('touchend',e=>{lastTouch=performance.now();te(e)});addEventList
 {const rb=$('run'),on=e=>{e.preventDefault();K.run=1;rb.classList.add('act')},off=()=>{K.run=0;rb.classList.remove('act')};rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,off))}
 let ht;function hint(t,ms=4000){const e=$('hint');e.textContent=t;e.style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>e.style.opacity=0,ms)}
 if(pureTouch){document.body.classList.add('touch');document.querySelectorAll('.cb small').forEach(x=>x.remove())}
-$('go').onclick=async()=>{$('go').disabled=true;await initA();$('menu').style.display='none';started=true;$('ctl').classList.add('on');$('xb').hidden=!has('xray');$('nb').hidden=!has('nv');buildCamUI();if(pureTouch){usedTouch=true;$('joy').style.display='block';hint('מקל שמאלי ללכת, גרור בצד ימין להסתכל',5000)}else{lockMouse();hint(touch?'WASD או חצים ללכת · עכבר להסתכל · או לגעת במסך: צד שמאל ללכת, ימין להסתכל':'WASD או חצים ללכת · עכבר להסתכל (לחץ על המסך וגרור)',6000)}
+let paused=false;$('set').onclick=()=>{if(over)return;paused=true;document.exitPointerLock?.();$('setp').style.display='flex'};$('setx').onclick=()=>{$('setp').style.display='none';paused=false;last=performance.now()};
+$('go').onclick=async()=>{if(pureTouch)goFull();$('go').disabled=true;await initA();$('menu').style.display='none';started=true;$('set').style.display='block';$('ctl').classList.add('on');$('xb').hidden=!has('xray');$('nb').hidden=!has('nv');buildCamUI();if(pureTouch){usedTouch=true;$('joy').style.display='block';hint('מקל שמאלי ללכת, גרור בצד ימין להסתכל',5000)}else{lockMouse();hint(touch?'WASD או חצים ללכת · עכבר להסתכל · או לגעת במסך: צד שמאל ללכת, ימין להסתכל':'WASD או חצים ללכת · עכבר להסתכל (לחץ על המסך וגרור)',6000)}
  m('מצא 3 מפתחות. הלילה רודף אחריך: '+(M1?M1.t.name:'משהו'),4200);setTimeout(()=>S('door',{pos:around(14,20),vol:1.2,ref:4}),2500)};
 LM.onLoad=()=>{};const ready=setInterval(()=>{if(loaded>=total&&total>0){clearInterval(ready);$('go').disabled=false;prog()}},200);
 let earned=0;function addPts(n,why){earned+=n;$('pts').textContent='⭐ '+earned;if(why)hint(why+'  ⭐ +'+n,1600)}
-let ended=false;function end(t,win){over=true;if(ended)return;ended=true;$('et').textContent=t;
+let ended=false;function end(t,win){over=true;if(ended)return;ended=true;$('set').style.display='none';$('et').textContent=t;
  const surv=Math.floor(el/6),bonus=win?60+Math.round(bat*20):0,tot=earned+surv+bonus;SAVE.pts+=tot;SAVE.games++;if(win)SAVE.wins++;save();renderShop();
  $('earn').innerHTML=`מפתחות: ⭐ ${earned}<br>זמן בחיים (${Math.floor(el/60)}:${String(Math.floor(el%60)).padStart(2,'0')}): ⭐ ${surv}`+(win?`<br>בריחה: ⭐ ${bonus}`:'')+`<br><b style="color:#ffd36a;font-size:24px">+${tot} נקודות · סה"כ ${SAVE.pts}</b>`;
  $('end').style.display='flex';document.exitPointerLock?.()}
@@ -461,7 +504,7 @@ let ended=false;function end(t,win){over=true;if(ended)return;ended=true;$('et')
 const P={x:cc(1),z:cc(1)};let yaw=0,pitch=0,shake=0;
 let torch=true,bat=1,mview=-1,cT=3,gT=0,st=1,el=0,stepT=0,bob=0,hb=0,evT=10,blk=0,chase=false,lost=0,lastC=[1,1],tgt=open[rnd(open.length)],mstep=0,gl=0,spd=3.15,brT=0,behind=null,dying=0,red=0,scT=12;
 yaw=!g[1*W+2]?-Math.PI/2:Math.PI;
-window.__g={P,get mon(){return M1&&M1.g},get M1(){return M1},get M2(){return M2},cam,SAVE,save,setCam,txr,tnv,director,ROOMS,get ghostG(){return ghostG},set yaw(v){yaw=v},get yawv(){return yaw},set pitch(v){pitch=v},get d(){return M1?Math.hypot(P.x-M1.g.position.x,P.z-M1.g.position.z):99}};
+window.__g={P,keys,bats,get mon(){return M1&&M1.g},get M1(){return M1},get M2(){return M2},cam,SAVE,save,setCam,txr,tnv,director,ROOMS,get ghostG(){return ghostG},set yaw(v){yaw=v},get yawv(){return yaw},set pitch(v){pitch=v},get d(){return M1?Math.hypot(P.x-M1.g.position.x,P.z-M1.g.position.z):99}};
 function blackout(){S('door',{pos:around(3,6),vol:1});blk=1.9;tubes.forEach(t=>t.t=2);setTimeout(()=>S('whisper',{pos:around(1,2),vol:.9}),500)}
 function mChase(M){if(!M.chase)S(['growl1','growl2'],{pos:M.g.position,vol:1.4,ref:3,rate:M.t.rate});M.chase=true;M.lost=0}
 function startChase(){if(!M1)return;mChase(M1);M1.lastC=[Math.floor(P.x/T),Math.floor(P.z/T)]}
@@ -516,14 +559,14 @@ function update(dt){
  if(mview<0&&!chase&&el>10){scT-=dt;if(scT<=0){scT=rr(15,26);director()}}
  if(d<1.15&&!dying&&near){die(near);return}
  // ---- keys ----
- keys.forEach((kk,i)=>{if(!kk.visible)return;kk.rotation.y+=dt*1.5;kk.position.y=1.05+Math.sin(el*2+i)*.06;
+ keys.forEach((kk,i)=>{if(!kk.visible)return;kk.userData.glint.material.opacity=.2+.6*Math.max(0,Math.sin(el*2.2+i*2));
   if(Math.hypot(P.x-kk.position.x,P.z-kk.position.z)<1.2){kk.visible=false;kk.children.forEach(o=>{if(o.isLight)o.intensity=0});got++;$('keys').textContent='🗝️ '+got+'/3';addPts(15,'מפתח');tone(900,1400,'triangle',.25,.3);
    if(got==1){m('משהו זז בחושך...');setTimeout(blackout,700);setTimeout(()=>{if(!over&&mview<0&&showGhost(P.x,P.z,yaw,2.4,.55)){sting(1);S(['jump1','jump2'],{vol:1});shake=.8;flash(.2)}},2650);setTimeout(()=>S(['scream_w1','scream_w2'],{pos:around(10,16),vol:1.2,ref:5}),2600)}
    else if(got==2){m('הוא שמע אותך. רוץ!');S(['scream_m1','scream_m2'],{pos:around(6,10),vol:1.3,ref:5});setTimeout(()=>{startChase();lastC=[Math.floor(P.x/T),Math.floor(P.z/T)]},800)}
    else{m('הדלת נפתחה! תברח!!');if(M2){let best=null,bd=0;open.forEach(([i,j])=>{const dd=Math.hypot(cc(i)-P.x,cc(j)-P.z);if(dd>bd&&dd<30){bd=dd;best=[i,j]}});if(best){M2.g.position.set(cc(best[0]),0,cc(best[1]));M2.active=true;M2.g.visible=true;setTimeout(()=>{if(over)return;m('משהו נוסף התעורר... '+M2.t.name+' בדרך',3500);S(['scream_w1','scream_w2'],{pos:{x:M2.g.position.x,y:2,z:M2.g.position.z},vol:1.6,ref:6});mChase(M2);M2.lastC=[Math.floor(P.x/T),Math.floor(P.z/T)]},2500)}}gate.lamp.color.set(0x20ff40);gate.bulb.material.color.set(0x30ff50);gate.chains.forEach(c=>c.visible=false);S('door',{pos:{x:gate.position.x,z:gate.position.z},vol:1.4,ref:4});
     let n=0;const iv=setInterval(()=>{tone(n%2?600:900,n%2?600:900,'square',.4,.1);if(++n>14)clearInterval(iv)},450);startChase()}}});
  if(Math.hypot(P.x-gate.position.x,P.z-gate.position.z)<1.6){if(got==3)end('ברחת... בינתיים',true);else m('הדלת נעולה בשרשראות. חסרים מפתחות',1500)}
- bats.forEach(b=>{if(b.visible&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<1){b.visible=false;bat=Math.min(1,bat+.45);tone(800,1200,'sine',.15,.3);m('סוללה +',1200)}});
+ bats.forEach((b,i)=>{if(b.userData.glint)b.userData.glint.material.opacity=.15+.45*Math.max(0,Math.sin(el*1.7+i*1.3));if(b.visible&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<1){b.visible=false;bat=Math.min(1,bat+.45);tone(800,1200,'sine',.15,.3);m('סוללה +',1200)}});
  // ---- camera feed scares ----
  cT-=dt;if(mview>=0&&cT<=0){cT=rr(2.5,5);const q=cams[mview],yw=q.yaw+Math.sin(el*.4)*.35,e=rnd(9);
   if(e<=2){const c=creep[mview]=(creep[mview]||0)+1;if(c>=4){creep[mview]=0;if(showGhost(q.x,q.z,yw,1.3,.4))feedFace()}else if(showGhost(q.x,q.z,yw,[9,6.5,4.2][c-1],3.2))sting(.2+c*.12)}
@@ -555,7 +598,9 @@ function deathCam(dt){const K0=killer||M1,t=K0&&K0.head?K0.head.getWorldPosition
  shake=Math.max(shake,.6);cam.rotation.z+=(Math.random()-.5)*.08;fl.intensity=FLI*(Math.random()<.3?.15:1);red=Math.min(.8,red+dt);FX.uniforms.red.value=red}
 let last=performance.now(),mapT=0;
 (function loop(n){requestAnimationFrame(loop);const dt=Math.min((n-last)/1000,.05);last=n;
+ if(paused){comp.render(0);return}
  if(started&&!over)update(dt);else if(dying)deathCam(dt);
+ if(started){ema+=(dt-ema)*.05;prT-=dt;if(prT<=0){prT=1.5;if(ema>1/30&&PR>.75)setPR(Math.max(.75,PR-.25));else if(ema<1/52&&PR<maxPR())setPR(Math.min(maxPR(),PR+.25))}}
  MONS.forEach(M=>M.mixer&&M.mixer.update(dt));if(gmixer&&ghostG.visible)gmixer.update(dt);placeEyes();
  dust.position.copy(cam.position);dust.rotation.y+=dt*.02;
  FX.uniforms.time.value=n/1000;
