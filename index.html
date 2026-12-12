@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>בריחה מהחושך</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="A first-person 3D horror escape game set in an abandoned hospital maze. Find three keys, open the chained iron door and escape a 3D animated monster, with realistic textures, flickering fluorescent lights, 3D spatial screams and jumpscares. Similar to Slender, Outlast or Backrooms style games. Hebrew interface, keyboard or touch.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -140,7 +142,7 @@ body:not(.playing) #hud{display:none}
 <div id="ctl"><button id="cb" class="cb"><span>📹</span><b>מצלמות</b><small>C</small></button><button id="tb" class="cb act"><span>🔦</span><b>פנס</b><small>F</small></button><button id="run" class="cb"><span>🏃</span><b>ריצה</b><small>Shift</small></button><button id="xb" class="cb" hidden><span>👓</span><b>רנטגן</b><small>X</small></button><button id="nb" class="cb" hidden><span>🌙</span><b>לילה</b><small>N</small></button><button id="killb" class="cb" hidden><span>🔪</span><b>תקוף</b><small>R</small></button><button id="roarb" class="cb" hidden><span>👹</span><b>שאגה</b><small>R</small></button><button id="micb" class="cb" hidden><span>🎤</span><b>קול</b><small>V</small></button><button id="recb" class="cb"><span>⏺</span><b>הקלט</b><small>K</small></button><button id="snb" class="cb"><span>🤫</span><b>שקט</b><small>Q</small></button><button id="bb" class="cb" hidden><span>🍾</span><b>0</b><small>G</small></button><button id="gb" class="cb" hidden><span>💥</span><b>0</b><small>T</small></button><button id="fbb" class="cb" hidden><span>🔥</span><b>0</b><small>R</small></button><button id="actb" class="cb wide" hidden><span>✋</span><b>פעולה</b><small>E</small></button></div>
 <div id="card"></div><canvas id="rad" width="192" height="192"></canvas><div id="cmp">➤</div><div id="fps"></div><div id="slits"></div><div id="sub"></div>
 <div id="note" class="ov" style="display:none;z-index:41"><div class="paper"><div id="notet"></div><button id="notex">סגור</button></div></div>
-<div id="cine"><div id="cinet"></div></div><div id="toast"></div><div id="specbar"></div><div id="vrx" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;display:none"><button class="sec" style="font-size:13px;padding:6px 12px">✖ יציאה מ-VR</button></div><div id="timer" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:50%;transform:translateX(-50%);z-index:8;font:bold 22px monospace;color:#ffd36a;text-shadow:0 0 6px #000;display:none"></div>
+<div id="cine"><div id="cinet"></div></div><div id="toast"></div><div id="tut" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:30;display:none;background:#0c0a08ee;border:1px solid #ffd36a;border-radius:14px;padding:12px 16px;max-width:min(520px,88vw);text-align:center;font-size:18px"><div id="tutt"></div><div id="tutp" style="font-size:12px;color:#bdb4a4;margin-top:4px"></div><button id="tutx" class="sec" style="font-size:12px;padding:4px 10px;margin-top:6px">דלג על ההדרכה</button></div><div id="specbar"></div><div id="vrx" style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;display:none"><button class="sec" style="font-size:13px;padding:6px 12px">✖ יציאה מ-VR</button></div><div id="timer" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:50%;transform:translateX(-50%);z-index:8;font:bold 22px monospace;color:#ffd36a;text-shadow:0 0 6px #000;display:none"></div>
 <div id="lbp" class="ov" style="display:none;z-index:43;background:rgba(0,0,0,.93)"><h1 style="font-size:32px">🌍 טבלת שיאים</h1><div class="seg" id="lbtab"><button data-t="endless">♾️ אינסופי</button><button data-t="daily" class="sec">📅 אתגר היום</button></div><div id="lbnote" style="font-size:14px;color:#bdb4a4;text-align:center;max-width:460px"></div><table id="vstab"><tbody id="lbrows"></tbody></table><button id="lbx">חזרה</button></div><div id="rear"></div>
 <div id="call"><div><div style="font-size:15px;opacity:.7">שיחה נכנסת...</div><div class="av"></div><div style="font-size:30px">מספר לא מזוהה</div><div style="font-size:16px;opacity:.7">נייד</div></div><div class="bt"><button class="dec" id="calld">📵</button><button class="acc" id="calla">📞</button></div></div>
 <div id="kp"><div class="box"><b>🔐 כספת</b><div class="scr" id="kps">····</div><div class="g"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="✖">✖</button><button data-k="0">0</button><button data-k="✔">✔</button></div><button id="kpx" class="sec">סגור</button></div></div><div id="recdot">⏺ מקליט...</div>
@@ -152,13 +154,15 @@ body:not(.playing) #hud{display:none}
 <div id="mon"><canvas id="ns" width="96" height="64"></canvas><img id="ff" alt=""><div id="ft"></div><div id="cl">● REC CAM 01</div><div id="ts"></div><div id="sl">אין אות</div></div>
 <canvas id="map" width="340" height="340"></canvas><div id="camui"></div>
 <div id="menu" class="ov"><h1>בריחה מהחושך</h1><div id="lvtag"></div>
-<div id="mMain" class="msec"><p>התעוררת בבית חולים נטוש. שלוש קומות, שלוש מפלצות, ודלת ברזל אחת בכל קומה.<br>מצא 3 מפתחות בכל קומה, פתח את הדלת וברח.</p>
-<p style="font-size:14px">🎧 עם אוזניות ובחושך זה הכי מפחיד<span class="pch"> · מחשב: WASD/חצים, עכבר, Shift ריצה, F פנס, E פעולה, Q שקט, G בקבוק, R זיקוק, C מצלמות</span></p>
-<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled>טוען...</button><button id="cont" class="sec" hidden></button><button id="shopb" class="sec">🛒 חנות</button></div>
-<div class="row"><button id="mpb">🌐 מרובה משתתפים</button><button id="monb" class="sec">👹 שחק בתור המפלצת</button><button id="endb2" class="sec">♾️ אינסופי</button></div>
-<div class="row"><button id="prk" class="sec">😈 מצב הפחדה לחברים</button><button id="vsb" class="sec">👥 תחרות חברים</button><button id="dly" class="sec">📅 אתגר יומי</button><button id="achb" class="sec">🏆 הישגים</button><button id="lbb" class="sec">🌍 שיאים</button></div>
+<div id="mMain" class="msec"><p>התעוררת בבית חולים נטוש. מצא 3 מפתחות בכל קומה, פתח את דלת הברזל וברח.</p>
+<p style="font-size:14px">🎧 עם אוזניות ובחושך זה הכי מפחיד<span class="pch"> · WASD, עכבר, Shift ריצה, F פנס, E פעולה</span></p>
+<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled style="font-size:24px;padding:16px 44px">טוען...</button><button id="cont" class="sec" hidden></button></div>
+<div class="row"><button id="frb" class="sec">👥 עם חברים</button><button id="modb" class="sec">🎮 מצבים מיוחדים</button></div>
+<div class="row" id="sub1" hidden><button id="mpb">🌐 מרובה משתתפים</button><button id="vsb" class="sec">🏁 תחרות על אותו מכשיר</button><button id="prk" class="sec">😈 מצב הפחדה</button></div>
+<div class="row" id="sub2" hidden><button id="endb2" class="sec">♾️ אינסופי</button><button id="monb" class="sec">👹 שחק בתור המפלצת</button><button id="dly" class="sec">📅 אתגר יומי</button></div>
+<div class="row"><button id="shopb" class="sec">🛒 חנות</button><button id="achb" class="sec">🏆 הישגים</button><button id="lbb" class="sec">🌍 שיאים</button><button id="msetb" class="sec">⚙️ הגדרות</button></div>
 <div class="row" id="lvsel" hidden><button class="sec" data-l="1">קומה 1</button><button class="sec" data-l="2">קומה 2</button><button class="sec" data-l="3">קומה 3</button></div>
-<div class="row"><button id="q" class="sec"></button><button id="msetb" class="sec">⚙️ הגדרות</button><button id="fsb" class="sec">⛶ מסך מלא</button></div><button id="norm" class="sec" hidden>↩ חזרה למשחק הרגיל</button>
+<div class="row"><button id="q" class="sec"></button><button id="fsb" class="sec">⛶ מסך מלא</button><button id="instb" class="sec" hidden>📲 התקן כאפליקציה</button></div><button id="norm" class="sec" hidden>↩ חזרה למשחק הרגיל</button>
 <div id="ios">באייפון: לחוויה במסך מלא לחצו על כפתור השיתוף ואז "הוספה למסך הבית"</div></div>
 <div id="mPrank" class="msec" style="display:none"><p style="font-size:20px">😈 <b>מצב הפחדה</b></p><p>תן את המכשיר לחבר. הוא יטייל בבית חולים שקט ורגוע, בלי מפלצות ובלי משימות.<br>אחרי הזמן שתבחר, תגיע הבהלה הכי חזקה במשחק. מומלץ עם אוזניות ובקול חזק.</p>
 <p style="font-size:14px;color:#bdb4a4">טריק סודי: 3 נגיעות מהירות בפינה השמאלית העליונה מפעילות את הבהלה מיד.</p>
@@ -198,6 +202,7 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {StereoEffect} from 'three/addons/effects/StereoEffect.js';
 
 const U=p=>(window.ASSETS&&window.ASSETS[p])||p.replace(/^(tex|glb|snd|vid)\//,''),$=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n),rr=(a,b)=>a+Math.random()*(b-a),touch='ontouchstart' in window||navigator.maxTouchPoints>0,fine=matchMedia('(any-pointer:fine)').matches,pureTouch=touch&&!fine;
@@ -258,7 +263,7 @@ function shopInit(){if(shopR)return;try{shopR=new THREE.WebGLRenderer({canvas:$(
  shopS=new THREE.Scene();shopS.add(new THREE.HemisphereLight(0xfff4e8,0x2a1a14,1.4));const k=new THREE.DirectionalLight(0xffe2c0,2.6);k.position.set(2,3,2.5);shopS.add(k);const rim=new THREE.DirectionalLight(0x8899ff,1.6);rim.position.set(-2.5,1.5,-2);shopS.add(rim);
  shopC=new THREE.PerspectiveCamera(32,1.4,.01,50);shopC.position.set(0,.45,2.6);shopC.lookAt(0,0,0)}
 function fitModel(gl){const m=gl.scene.clone(true);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),k=1.25/Math.max(z.x,z.y,z.z);const g0=new THREE.Group();m.position.sub(c);g0.add(m);g0.scale.setScalar(k);return g0}
-function loadShopGL(id){const it=SHOP.find(x=>x.id==id);return SGL[id]?Promise.resolve(SGL[id]):new Promise(res=>new GLTFLoader().load(U('glb/'+it.f+'.glb'),gl=>{SGL[id]=gl;res(gl)},undefined,()=>res(null)))}
+function loadShopGL(id){const it=SHOP.find(x=>x.id==id);return SGL[id]?Promise.resolve(SGL[id]):new Promise(res=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U('glb/'+it.f+'.glb'),gl=>{SGL[id]=gl;res(gl)},undefined,()=>res(null)))}
 async function shopShow(id){shopSel=id;renderShop();if(!shopR)return;const gl=await loadShopGL(id);if(shopSel!=id||!gl)return;if(shopM)shopS.remove(shopM);shopM=fitModel(gl);shopM.rotation.x=.25;shopS.add(shopM)}
 function shopSpin(){if(shopRun||!shopR)return;shopRun=true;(function f(){if($('shop').style.display=='none'){shopRun=false;return}requestAnimationFrame(f);const cv=$('sv'),w=cv.clientWidth,h=cv.clientHeight;if(w&&(cv.width!=Math.round(w*shopR.getPixelRatio())||cv.height!=Math.round(h*shopR.getPixelRatio()))){shopR.setSize(w,h,false);shopC.aspect=w/h;shopC.updateProjectionMatrix()}if(shopM)shopM.rotation.y+=.012;shopR.render(shopS,shopC)})()}
 async function shopThumbs(){if(!shopR)return;for(const it of SHOP){if(THUMB[it.id])continue;const gl=await loadShopGL(it.id);if(!gl)continue;const m=fitModel(gl);m.rotation.set(.3,.7,0);const sc2=new THREE.Scene();shopS.children.filter(o=>o.isLight).forEach(l=>sc2.add(l.clone()));sc2.add(m);
@@ -356,18 +361,18 @@ const LM=new THREE.LoadingManager();let loaded=0,total=0;
 const prog=()=>{$('go').textContent=total&&loaded<total?'טוען... '+Math.round(loaded/total*100)+'%':'היכנס'};
 const TL=new THREE.TextureLoader(LM),aniso=r.capabilities.getMaxAnisotropy();
 function tex(u,rep,srgb){total++;const t=TL.load(U(u),()=>{loaded++;prog()},undefined,()=>{loaded++;prog()});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=Math.min(8,aniso);if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
-const faces=['tex/face1.jpg','tex/face2.jpg','tex/face3.jpg'].map(u=>{const i=new Image();total++;i.onload=i.onerror=()=>{loaded++;prog()};i.src=U(u);return i});
+const faces=['tex/face1.webp','tex/face2.webp','tex/face3.webp'].map(u=>{const i=new Image();total++;i.onload=i.onerror=()=>{loaded++;prog()};i.src=U(u);return i});
 
 // ---------- world ----------
-const wallMat=new THREE.MeshStandardMaterial({map:tex('tex/wall.jpg',[1,1],1),normalMap:tex('tex/wall_n.jpg',[1,1]),roughnessMap:tex('tex/wall_r.jpg',[1,1]),color:0xb8b8b0,normalScale:new THREE.Vector2(1.4,1.4)});
+const wallMat=new THREE.MeshStandardMaterial({map:tex('tex/wall.webp',[1,1],1),normalMap:tex('tex/wall_n.webp',[1,1]),roughnessMap:tex('tex/wall_r.webp',[1,1]),color:0xb8b8b0,normalScale:new THREE.Vector2(1.4,1.4)});
 let nw=0;for(const v of g)nw+=v;
 const wm=new THREE.InstancedMesh(new THREE.BoxGeometry(T,H,T),wallMat,nw);wm.castShadow=wm.receiveShadow=true;
 {const o=new THREE.Object3D();let k=0;for(let j=0;j<W;j++)for(let i=0;i<W;i++)if(g[j*W+i]){o.position.set(cc(i),H/2,cc(j));o.rotation.y=rnd(4)*Math.PI/2;o.updateMatrix();wm.setMatrixAt(k++,o.matrix)}}
 sc.add(wm);
 const FR=W*T/3;
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(W*T,W*T),new THREE.MeshStandardMaterial({map:tex('tex/floor.jpg',[FR,FR],1),normalMap:tex('tex/floor_n.jpg',[FR,FR]),roughnessMap:tex('tex/floor_r.jpg',[FR,FR]),color:0x9a9a94}));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(W*T,W*T),new THREE.MeshStandardMaterial({map:tex('tex/floor.webp',[FR,FR],1),normalMap:tex('tex/floor_n.webp',[FR,FR]),roughnessMap:tex('tex/floor_r.webp',[FR,FR]),color:0x9a9a94}));
 floor.rotation.x=-Math.PI/2;floor.position.set(W*T/2,0,W*T/2);floor.receiveShadow=true;sc.add(floor);
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W*T,W*T),new THREE.MeshStandardMaterial({map:tex('tex/ceil.jpg',[FR*1.5,FR*1.5],1),normalMap:tex('tex/ceil_n.jpg',[FR*1.5,FR*1.5]),color:0x6a665e,roughness:.95}));
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W*T,W*T),new THREE.MeshStandardMaterial({map:tex('tex/ceil.webp',[FR*1.5,FR*1.5],1),normalMap:tex('tex/ceil_n.webp',[FR*1.5,FR*1.5]),color:0x6a665e,roughness:.95}));
 ceil.rotation.x=Math.PI/2;ceil.position.set(W*T/2,H,W*T/2);ceil.receiveShadow=true;sc.add(ceil);
 const hemi=new THREE.HemisphereLight(0x2a3a44,0x0a0606,.3);sc.add(hemi);
 
@@ -426,7 +431,7 @@ const bats=open.filter(([i,j])=>i+j>4&&!far.some(f=>f[0]==i&&f[1]==j)).sort(()=>
  const tip=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.03,8),new THREE.MeshStandardMaterial({color:0xaaaaaa,metalness:1,roughness:.3}));tip.position.y=.125;b.add(tip);
  const inner=new THREE.Group();[...b.children].forEach(c=>inner.add(c));inner.name='fb';inner.rotation.z=Math.PI/2;inner.scale.setScalar(.55);inner.position.y=.03;b.add(inner);
  let x=cc(i),z=cc(j);const sd=wallSide(i,j);if(sd){x+=sd[0]*.9;z+=sd[1]*.9}b.position.set(x,0,z);b.rotation.y=rr(0,6.28);glint(b,0x88ff99,.07);sc.add(b);return b});
-function itemModel(file,list,len,mode){total++;new GLTFLoader().load(U(file),gl=>{const m=gl.scene;m.updateMatrixWorld(true);let z0=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+function itemModel(file,list,len,mode){total++;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U(file),gl=>{const m=gl.scene;m.updateMatrixWorld(true);let z0=new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
   if(mode=='thin'){if(z0.x<=z0.y&&z0.x<=z0.z)m.rotation.z=Math.PI/2;else if(z0.z<=z0.y&&z0.z<z0.x)m.rotation.x=Math.PI/2}else if(z0.y>=z0.x&&z0.y>=z0.z)m.rotation.z=Math.PI/2;
   const piv=new THREE.Group();piv.add(m);piv.updateMatrixWorld(true);let sz=new THREE.Box3().setFromObject(piv).getSize(new THREE.Vector3());m.scale.multiplyScalar(len/Math.max(sz.x,sz.z));
   piv.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(piv),c=bb.getCenter(new THREE.Vector3());m.position.set(m.position.x-c.x,m.position.y-bb.min.y,m.position.z-c.z);
@@ -473,12 +478,12 @@ function signMat(txt,kind){return new THREE.MeshStandardMaterial({roughness:.7,e
  x.fillStyle=kind=='exit'?'#0d7a35':kind=='room'?'#d9d4c4':'#e8e4d8';x.fillRect(0,0,w,h);x.fillStyle=kind=='exit'?'#e8ffe8':'#163a6a';x.font='bold 74px system-ui,Arial';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(txt,w/2,h/2+4);
  for(let i=0;i<70;i++){x.fillStyle=`rgba(${60+rnd(60)},${40+rnd(30)},20,${Math.random()*.35})`;x.fillRect(rnd(w),rnd(h),2+rnd(18),2+rnd(30))}x.strokeStyle='#0006';x.lineWidth=8;x.strokeRect(0,0,w,h)})})}
 // instanced wall panels: corridor two-tone paint, room tiles
-const wsc=tex('tex/wall.jpg',[1,.38],1);
-const tileT=tex('tex/tiles.jpg',[1,1],1),tileLo=tex('tex/tiles.jpg',[1,.5],1);
+const wsc=tex('tex/wall.webp',[1,.38],1);
+const tileT=tex('tex/tiles.webp',[1,1],1),tileLo=tex('tex/tiles.webp',[1,.5],1);
 const panels={wain:[],tileHi:[],tileLo:[],pad:[],paper:[]},rails=[],brackets=[];let nLock=0;const LOCKN=HQ?8:6;const _o=new THREE.Object3D();
 const M4=(x,y,z,th,rz=0)=>{_o.position.set(x,y,z);_o.rotation.set(0,th,rz);_o.updateMatrix();return _o.matrix.clone()};
 let nDoor=0,nSign=0,nSc=0,nExt=0,nDec=0;const signTxt=['יציאה ←','→ יציאה','מחלקה פנימית','רנטגן ←','חדר ניתוח','טיפול נמרץ','חדר מתים ↓','אין כניסה','מעבדה','קבלה ←'];
-const doorTex=[tex('tex/door1.jpg',[1,1],1),tex('tex/door2.jpg',[1,1],1)].map(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t});
+const doorTex=[tex('tex/door1.webp',[1,1],1),tex('tex/door2.webp',[1,1],1)].map(t=>{t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t});
 const frameM=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:.6,metalness:.4}),railM=new THREE.MeshStandardMaterial({color:0x8c8a80,roughness:.45,metalness:.7});
 for(const f of wfaces){const rm=f.room>=0?ROOMS[f.room]:null,c=fpos(f,0,.012);
  if(rm){const ty=rm.type;if(ty=='surgery'||ty=='bath'||ty=='morgue')panels.tileHi.push(M4(c.x,1.5,c.z,c.th));else if(ty=='cell')panels.pad.push(M4(c.x,1.5,c.z,c.th));else if(ty=='kids')panels.paper.push(M4(c.x,1.5,c.z,c.th));else panels.tileLo.push(M4(c.x,.75,c.z,c.th))}else panels.wain.push(M4(c.x,.57,c.z,c.th));
@@ -577,7 +582,7 @@ reseed(3);
 
 
 const SIZES={bed:[1.95,1],wheelchair:[.95,0],drip:[1.85,0],cabinet:[1.8,0],gurney:[2,1],drawers:[1.95,0],desk:[1.5,1],rocker:[1.05,0],doll:[.5,0],locker:[1.95,0],bottle:[.27,0],flare:[.32,1],recorder:[.3,1]};
-Object.keys(SIZES).forEach(n=>{const list=PL.filter(q=>q.n==n);if(!list.length)return;total++;new GLTFLoader().load(U('glb/'+n+'.glb'),gl=>{
+Object.keys(SIZES).forEach(n=>{const list=PL.filter(q=>q.n==n);if(!list.length)return;total++;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U('glb/'+n+'.glb'),gl=>{
  const base=gl.scene,[sz,len]=SIZES[n];base.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(o.material.roughness??.8,.65);o.material.metalness=Math.min(o.material.metalness??0,.5)}}});
  const s0=new THREE.Box3().setFromObject(base).getSize(new THREE.Vector3());base.scale.setScalar(len?sz/Math.max(s0.x,s0.z):sz/s0.y);
  const b2=new THREE.Box3().setFromObject(base),c2=b2.getCenter(new THREE.Vector3());base.position.set(-c2.x,-b2.min.y,-c2.z);const longX=s0.x>s0.z;
@@ -608,7 +613,7 @@ function gAct(n,ts=1){const a=gActs[n];if(!a)return;a.timeScale=ts;if(gCur==a)re
 function ghostTick(dt){if(!ghostG.visible)return;gT-=dt;if(gMove){ghostG.position.x+=gMove.vx*dt;ghostG.position.z+=gMove.vz*dt;gMove.t-=dt;if(gMove.t<=0){const f=gMove.end;gMove=null;f&&f()}}if(gT<=0)hideGhost()}
 function hideGhost(){ghostG.visible=false;ghostG.position.y=0;if(ghost)ghost.rotation.z=0;gMove=null;gAct('idle')}
 const keysT=Object.keys(TYPES);let nLoad=0;
-keysT.forEach(k=>{total++;new GLTFLoader().load(U(TYPES[k].file),gl=>{gl.scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(gl.scene);gl.hgt=bx.max.y-bx.min.y;gl.minY=bx.min.y;let root;gl.scene.traverse(o=>{if(o.isBone&&!root)root=o});gl.animations.forEach(c=>{if(root)stripRoot(c,root.name)});LOADED[k]=gl;done()},undefined,done);
+keysT.forEach(k=>{total++;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U(TYPES[k].file),gl=>{gl.scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(gl.scene);gl.hgt=bx.max.y-bx.min.y;gl.minY=bx.min.y;let root;gl.scene.traverse(o=>{if(o.isBone&&!root)root=o});gl.animations.forEach(c=>{if(root)stripRoot(c,root.name)});LOADED[k]=gl;done()},undefined,done);
  function done(){loaded++;prog();if(++nLoad==keysT.length)setupMonsters()}});
 function setupMonsters(){const av=keysT.filter(k=>LOADED[k]);
  if(!av.length){const dk=new THREE.MeshStandardMaterial({color:0x0a0908,roughness:1}),g0=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2,8),dk);b.position.y=1;g0.add(b);g0.position.set(cc(MS[0]),0,cc(MS[1]));sc.add(g0);
@@ -639,7 +644,7 @@ async function initA0(){ac=new(window.AudioContext||window.webkitAudioContext)()
  const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;mg.connect(cp);cp.connect(ac.destination);
  nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  await decodeAll();
- if(B.amb){amb=ac.createBufferSource();amb.buffer=B.amb;amb.loop=true;const gn=ac.createGain();gn.gain.value=.55;amb.connect(gn);gn.connect(mg);amb.start();MUS.amb=gn}
+ if(B.amb){amb=ac.createBufferSource();amb.buffer=B.amb;amb.loop=true;const gn=ac.createGain();gn.gain.value=.45;amb.connect(gn);gn.connect(mg);amb.start();MUS.amb=gn}
  else[55,56.5,110.7].forEach((f,i)=>{const s=ac.createOscillator();s.type=i<2?'sawtooth':'sine';s.frequency.value=f;const l=ac.createBiquadFilter();l.frequency.value=170;const gn=ac.createGain();gn.gain.value=.05;s.connect(l);l.connect(gn);gn.connect(mg);s.start()});
  ac.resume()}
 // play a sample; pos = world position for 3D (HRTF) sound
@@ -705,7 +710,7 @@ $('tb').onclick=tfl;$('cb').onclick=tmon;
 
 // ---------- visual jumpscare director ----------
 function clearAhead(){let n=0;while(n<12&&!wall(P.x-Math.sin(yaw)*(n+.5),P.z-Math.cos(yaw)*(n+.5)))n+=.5;return n}
-function director(){if(over||mview>=0||(MODE=='prank'&&PSTYLE!='night')||MODE=='monster'||!Object.keys(ghosts).length)return;const ca=clearAhead(),fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),o=[];
+function director(){if(tutHold)return;lastScare=el;if(over||mview>=0||(MODE=='prank'&&PSTYLE!='night')||MODE=='monster'||!Object.keys(ghosts).length)return;const ca=clearAhead(),fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),o=[];
  if(ca>=6)o.push('charge','charge');if(ca>=4.5)o.push('cross','ceiling');o.push('face','behind','dark');if(doors.some(d=>Math.hypot(d.position.x-P.x,d.position.z-P.z)<8))o.push('door','door');
  const k=o[rnd(o.length)];
  if(k=='charge'){const d0=Math.min(ca-.5,8);if(showGhost(P.x,P.z,yaw,d0,3)){gAct('run',1.3);S(['growl1','growl2'],{pos:{x:ghostG.position.x,y:2,z:ghostG.position.z},vol:1.5,ref:3});sting(.5);const sp=(d0-.6)/.7;gMove={vx:-fx*sp,vz:-fz*sp,t:.7,end:()=>{scare(false,false);hideGhost()}}}}
@@ -805,14 +810,14 @@ function extraTick(dt){const tn=el;extra2(dt);extra3(dt);
     if(!mirror.fallback&&MODE!='prank'&&MODE!='monster'&&showGhost(P.x,P.z,yaw+Math.PI,1.2,4)){mirror.watch=yaw;S('breath',{pos:{x:ghostG.position.x,y:1.6,z:ghostG.position.z},vol:1.2,ref:1})}
     else if(MODE!='prank'&&MODE!='monster'){const f0=faces[rnd(faces.length)],t0=new THREE.Texture(f0);t0.needsUpdate=true;t0.colorSpace=THREE.SRGBColorSpace;const mt=mirror.glass.material;if(mirror.fallback){mt.map=t0;mt.metalness=.2;mt.needsUpdate=true;sting(.6);setTimeout(()=>{mt.map=null;mt.metalness=1;mt.needsUpdate=true},450)}}}}
   else if(mirror.watch!==null){if(Math.abs(yaw-mirror.watch)>1.1){mirror.watch=null;hideGhost();sting(.7);S('laugh',{vol:.8})}}}
- if(started&&!over&&MODE!='prank'&&MODE!='monster'){phT-=dt;if(phT<=0){phT=rr(70,120);const rm=ROOMS[rnd(ROOMS.length)];if(rm){const x=cc(rm.i0+1),z=cc(rm.j0+1),d=Math.hypot(x-P.x,z-P.z);if(d>5&&d<24)S('phone',{pos:{x,y:1,z},vol:1,ref:3})}}
-  mimT-=dt;if(mimT<=0){mimT=rr(28,45);const M=MONS.find(M=>M.active&&!M.chase&&!M.frozen);if(M){const d=Math.hypot(M.g.position.x-P.x,M.g.position.z-P.z);if(d>6&&d<24)S(['mimic1','see','help'],{pos:{x:M.g.position.x,y:1.6,z:M.g.position.z},vol:1.5,rate:.93,ref:3})}}}
+ if(started&&!over&&MODE!='prank'&&MODE!='monster'){phT-=dt;if(phT<=0){phT=rr(70,120);const rm=ROOMS[rnd(ROOMS.length)];if(rm){const x=cc(rm.i0+1),z=cc(rm.j0+1),d=Math.hypot(x-P.x,z-P.z);if(d>5&&d<24&&canScare())markS(),S('phone',{pos:{x,y:1,z},vol:1,ref:3})}}
+  mimT-=dt;if(mimT<=0){mimT=rr(28,45);const M=MONS.find(M=>M.active&&!M.chase&&!M.frozen);if(M){const d=Math.hypot(M.g.position.x-P.x,M.g.position.z-P.z);if(d>6&&d<24&&canScare(15))markS(),S(['mimic1','see','help'],{pos:{x:M.g.position.x,y:1.6,z:M.g.position.z},vol:1.5,rate:.93,ref:3})}}}
  if(rescue&&!rescue.found&&rescue.l){rescue.l.intensity=2+Math.sin(tn*4)*1.2;if(Math.hypot(P.x-rescue.x,P.z-rescue.z)<1.7){rescue.found=true;if(rescue.h)rescue.h.visible=false;rescue.l.intensity=0;m('מצאת אותו! הוא הולך אחריך. עכשיו חזרה לדלת!',3500);S('sob',{vol:1});addPts(40,'הצלה');MONS.forEach(M=>{if(M.active){mChase(M);M.lastC=[Math.floor(P.x/T),Math.floor(P.z/T)]}})}}}
 function askChoice(){choiceMade=true;paused=true;document.exitPointerLock?.();S('help',{vol:1.6,rate:.95});$('choice').style.display='flex'}
 $('cha').onclick=()=>{$('choice').style.display='none';paused=false;last=performance.now();levelDone()};
 $('chs').onclick=()=>{$('choice').style.display='none';paused=false;last=performance.now();let best=null,bd=0;ROOMS.forEach(rm=>{const x=cc(rm.i0+1),z=cc(rm.j0+1),d=Math.hypot(x-gate.position.x,z-gate.position.z);if(d>bd){bd=d;best={x,z}}});
  if(!best){levelDone();return}rescue={x:best.x,z:best.z,found:false};const l=new THREE.PointLight(0xff2020,2,7,1.6);l.position.set(best.x,1.4,best.z);sc.add(l);rescue.l=l;
- new GLTFLoader().load(U('glb/doll.glb'),gl=>{const h=gl.scene;h.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(h),k=1.05/(bb.max.y-bb.min.y);h.scale.setScalar(k);h.position.set(best.x,-bb.min.y*k,best.z);h.rotation.y=Math.atan2(gate.position.x-best.x,gate.position.z-best.z);sc.add(h);rescue.h=h});
+ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U('glb/doll.glb'),gl=>{const h=gl.scene;h.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(h),k=1.05/(bb.max.y-bb.min.y);h.scale.setScalar(k);h.position.set(best.x,-bb.min.y*k,best.z);h.rotation.y=Math.atan2(gate.position.x-best.x,gate.position.z-best.z);sc.add(h);rescue.h=h});
  m('לך לאור האדום! '+(has('compass')?'המצפן מראה את הדרך':'הוא בחדר הכי רחוק'),4000);if(!has('compass')){$('cmp').style.display='block'}if(lockMouse&&!pureTouch)lockMouse()};
 // rescue arrow even without the compass item
 const _cmpOld=null;
@@ -831,6 +836,7 @@ function vsRecord(win,why){ach('vs');const r={name:VS.names[VS.cur],win,t:Math.r
  showEnd('🏆 '+rs[0].name+' ניצח!',tb,[{t:'עוד סיבוב (מבוך חדש)',f:()=>{VS.cur=0;VS.res=[];VS.seed=Date.now()%100000+1;saveVS();location.reload()}},{t:'חזרה למשחק הרגיל',c:'sec',f:()=>{try{sessionStorage.removeItem('esc_vs')}catch(e){}setMode('story');location.reload()}}])}
 
 // ---------- multiplayer (PeerJS), bots, monster mode, remote scare, recording ----------
+const TURN_APP='',TURN_KEY='';const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 const mp={peer:null,conns:{},players:{},myId:null,host:null,started:false,finished:false,dead:false,esc:false,mic:undefined,calls:{},vp:{},sT:0,list:[]},BOTS=[];
 const PID=c=>'darkesc-v1-'+c,AVC=['#e05050','#4aa0e8','#5cc45c','#e8a83a','#b070e0','#3cc8c8','#e070b0'];let avN=0;
 const BOTN=['רובי','בוטי','צ׳יפ','מקס'];
@@ -843,7 +849,9 @@ function mkAvatar(name,bot){const c=AVC[avN++%AVC.length],g0=new THREE.Group();c
  let sl=null;if(HQ&&avN<=4){sl=new THREE.SpotLight(0xfff0d6,6,18,.5,.6,1.5);sl.position.set(.24,1.1,-.3);sl.target.position.set(.24,.9,-4);g0.add(sl);g0.add(sl.target)}
  const lensM=new THREE.Mesh(new THREE.CircleGeometry(.04,12),new THREE.MeshBasicMaterial({color:0xfff2d0}));lensM.position.set(.24,1.1,-.385);lensM.rotation.y=Math.PI;g0.add(lensM);
  g0.add(nameSprite((bot?'🤖 ':'')+name,c));sc.add(g0);return{g:g0,sl,lens:lensM,body,head,c}}
-function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s0=document.createElement('script');s0.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s0.onload=res;s0.onerror=rej;document.head.appendChild(s0);setTimeout(()=>window.Peer?res():rej('timeout'),40000)})}
+async function getIce(){if(ICE.got)return;ICE.got=1;if(!TURN_KEY)return;try{const r0=await fetch('https://'+TURN_APP+'.metered.live/api/v1/turn/credentials?apiKey='+TURN_KEY);const arr=await r0.json();if(Array.isArray(arr))ICE.iceServers=ICE.iceServers.concat(arr)}catch(e){}}
+function loadPeer(){return getIce().then(()=>loadPeer0())}
+function loadPeer0(){return new Promise((res,rej)=>{if(window.Peer)return res();const s0=document.createElement('script');s0.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s0.onload=res;s0.onerror=rej;document.head.appendChild(s0);setTimeout(()=>window.Peer?res():rej('timeout'),40000)})}
 function send(c,o){try{if(c&&c.open)c.send(o)}catch(e){}}
 function bcast(o,except){for(const id in mp.conns)if(id!=except)send(mp.conns[id],o)}
 const shareURL=()=>location.origin+location.pathname+'?room='+(MPC?MPC.code:'');
@@ -857,9 +865,9 @@ $('lbleave').onclick=()=>mpLeave();
 function mpLeave(){try{mp.peer&&mp.peer.destroy()}catch(e){}try{sessionStorage.removeItem('esc_mp')}catch(e){}setMode('story');location.href=location.pathname}
 function lobbyList(){return[{id:mp.myId,name:MPC.name,host:1,mic:!!MPC.voice}].concat(Object.values(mp.players).map(q=>({id:q.id,name:q.name,bot:q.bot,mic:q.mic})))}
 async function mpHost(){lobbyUI();for(let i=0;i<(MPC.bots||0);i++){const id='bot'+i;mp.players[id]={id,name:BOTN[i],bot:1,x:P.x,z:P.z,y:0,tgt:MS,think:0};BOTS.push(mp.players[id])}lobbyUI();
- lbmsg('פותח חדר...');try{await loadPeer();mp.peer=new Peer(PID(MPC.code),{debug:0})}catch(e){lbmsg('אין חיבור לשרת המשחקים. אפשר לשחק עם בוטים בלבד.');return}
+ lbmsg('פותח חדר...');try{await loadPeer();mp.peer=new Peer(PID(MPC.code),{debug:0,config:ICE})}catch(e){lbmsg('אין חיבור לשרת המשחקים. אפשר לשחק עם בוטים בלבד.');return}
  mp.peer.on('open',id=>{mp.myId=id;lbmsg('✅ החדר פתוח! שלח את הקוד לחברים');lobbyUI()});
- mp.peer.on('error',e=>{if(e.type=='unavailable-id'){lbmsg('מתחבר מחדש...');setTimeout(()=>{try{mp.peer.destroy()}catch(_){}mp.peer=new Peer(PID(MPC.code),{debug:0});hostWire()},3000)}else lbmsg('בעיית חיבור ('+e.type+'). אפשר לשחק עם בוטים.')});hostWire()}
+ mp.peer.on('error',e=>{if(e.type=='unavailable-id'){lbmsg('מתחבר מחדש...');setTimeout(()=>{try{mp.peer.destroy()}catch(_){}mp.peer=new Peer(PID(MPC.code),{debug:0,config:ICE});hostWire()},3000)}else lbmsg('בעיית חיבור ('+e.type+'). אפשר לשחק עם בוטים.')});hostWire()}
 function hostWire(){mp.peer.on('open',id=>{mp.myId=id;lbmsg('✅ החדר פתוח! שלח את הקוד לחברים');lobbyUI()});
  mp.peer.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>{const q=mp.players[c.peer];delete mp.conns[c.peer];if(!q)return;if(mp.started){q.left=true;q.dead=true;if(q.av)q.av.g.visible=false}else delete mp.players[c.peer];m(q.name+' יצא',2000);lobbyUI();bcast({t:'lobby',list:lobbyList()})})});
  mp.peer.on('call',onCall)}
@@ -873,8 +881,8 @@ function hostData(c,d){const q=mp.players[c.peer];
  else if(d.t=='esc'){q.esc=true;m('🎉 '+q.name+' ברח!',2500);bcast({t:'msg',x:'🎉 '+q.name+' ברח!'},c.peer);if(q.av)q.av.g.visible=false}
  else if(d.t=='tk')doKill(d.id,q.name);
  else if(d.t=='boom')attract(d.x,d.z);else if(d.t=='stun'&&typeof stunAt=='function')stunAt(d.x,d.z,false)}
-async function mpJoin(){lobbyUI();lbmsg('מתחבר לחדר...');try{await loadPeer();mp.peer=new Peer({debug:0})}catch(e){lbmsg('אין חיבור לשרת המשחקים');return}
- mp.peer.on('open',id=>{mp.myId=id;const c=mp.peer.connect(PID(MPC.code),{reliable:true});mp.host=c;c.on('open',()=>{send(c,{t:'hi',name:MPC.name,mic:!!MPC.voice});lbmsg('✅ מחובר! מחכים שהמארח יתחיל')});c.on('data',clientData);
+async function mpJoin(){lobbyUI();lbmsg('מתחבר לחדר...');try{await loadPeer();mp.peer=new Peer({debug:0,config:ICE})}catch(e){lbmsg('אין חיבור לשרת המשחקים');return}
+ mp.peer.on('open',id=>{mp.myId=id;const c=mp.peer.connect(PID(MPC.code),{reliable:true});mp.host=c;const slow=setTimeout(()=>{if(!c.open)lbmsg('⏳ החיבור לוקח זמן... אם זה לא עובד, נסו שכולם יתחברו לאותו Wi-Fi')},15000);c.on('open',()=>{clearTimeout(slow);send(c,{t:'hi',name:MPC.name,mic:!!MPC.voice});lbmsg('✅ מחובר! מחכים שהמארח יתחיל')});c.on('data',clientData);
   c.on('close',()=>{if(!mp.finished){m('החיבור למארח נותק',5000);lbmsg('החיבור נותק');if(started&&!over){mp.finished=true;showEnd('📡 החיבור נותק','המארח יצא מהמשחק או שהאינטרנט נפל.',[{t:'חזרה לתפריט',f:mpLeave}])}}})});
  mp.peer.on('error',e=>lbmsg(e.type=='peer-unavailable'?'❌ לא מצאתי חדר עם הקוד הזה':'בעיית חיבור ('+e.type+')'));mp.peer.on('call',onCall)}
 function clientData(d){
@@ -965,13 +973,13 @@ function monsterMode(dt){if(monDone)return;FX.uniforms.red.value=Math.max(FX.uni
 function monsterLose(b){if(monDone)return;monDone=true;over=true;document.exitPointerLock?.();setTimeout(()=>showEnd('😤 '+b.name+' ברח!','אחד הבני אדם הצליח לברוח דרך דלת הברזל.',[{t:'נסה שוב',f:()=>location.reload()},{t:'למשחק הרגיל',c:'sec',f:()=>{setMode('story');location.reload()}}]),800)}
 // remote control scare: the prankster's phone sends scares to this device
 let rmt=null;$('rmtb').onclick=async()=>{const code=String(Math.floor(Math.random()*9000)+1000);$('rmtinfo').textContent='מחבר...';try{await loadPeer()}catch(e){$('rmtinfo').textContent='אין חיבור לשרת';return}
- const pr=new Peer('darkesc-r-'+code,{debug:0});pr.on('open',()=>{const u=location.origin+location.pathname+'?remote='+code;$('rmtinfo').innerHTML='קוד שלט: <b style="font-size:28px;color:#ffd36a">'+code+'</b><br>פתח בטלפון שלך: <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('😈 השלט שלי: '+u)+'">📲 שלח לעצמי בוואטסאפ</a><br><span style="font-size:13px">ואז בחר זמן ותן את המכשיר לחבר</span>'});
+ const pr=new Peer('darkesc-r-'+code,{debug:0,config:ICE});pr.on('open',()=>{const u=location.origin+location.pathname+'?remote='+code;$('rmtinfo').innerHTML='קוד שלט: <b style="font-size:28px;color:#ffd36a">'+code+'</b><br>פתח בטלפון שלך: <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('😈 השלט שלי: '+u)+'">📲 שלח לעצמי בוואטסאפ</a><br><span style="font-size:13px">ואז בחר זמן ותן את המכשיר לחבר</span>'});
  pr.on('error',e=>{$('rmtinfo').textContent='בעיית חיבור ('+e.type+')'});pr.on('connection',c=>{c.on('data',d=>{if(d&&d.t=='rs')remoteScare(d.a);send(c,{t:'ok'})})});rmt=pr};
 function remoteScare(a){if(!started||over){if(a=='mega'&&started)return;}if(!started)return;
  if(a=='mega'){prankT=-1;megaScare()}else if(a=='scream')S(['scream_w1','scream_w2','scream_m1'],{pos:around(4,8),vol:1.6,ref:3});else if(a=='whisper')S('whisper',{pos:around(1.5,2.5),vol:1.4,ref:1});
  else if(a=='dark'){blk=3;tubes.forEach(t=>t.t=3);S('door',{pos:around(3,6),vol:1})}else if(a=='door')S('bash',{pos:around(3,6),vol:1.6,ref:2});else if(a=='ghost'){showGhost(P.x,P.z,yaw,6,1.6)}}
 if(URLP.get('remote')){$('rmt').style.display='flex';const code=URLP.get('remote').replace(/\D/g,'');let conn=null;
- (async()=>{try{await loadPeer()}catch(e){$('rmtst').textContent='אין חיבור לשרת';return}const pr=new Peer({debug:0});pr.on('open',()=>{conn=pr.connect('darkesc-r-'+code,{reliable:true});conn.on('open',()=>{$('rmtst').textContent='✅ מחובר למכשיר של החבר. לחץ כשהוא לא מצפה 😈'});conn.on('close',()=>$('rmtst').textContent='החיבור נותק')});
+ (async()=>{try{await loadPeer()}catch(e){$('rmtst').textContent='אין חיבור לשרת';return}const pr=new Peer({debug:0,config:ICE});pr.on('open',()=>{conn=pr.connect('darkesc-r-'+code,{reliable:true});conn.on('open',()=>{$('rmtst').textContent='✅ מחובר למכשיר של החבר. לחץ כשהוא לא מצפה 😈'});conn.on('close',()=>$('rmtst').textContent='החיבור נותק')});
   pr.on('error',e=>$('rmtst').textContent=e.type=='peer-unavailable'?'לא מצאתי את המכשיר. ודא שהשלט פתוח שם':'בעיית חיבור ('+e.type+')')})();
  $('rmt').querySelector('.rg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!conn)return;send(conn,{t:'rs',a:b.dataset.a});vib(40);b.animate([{transform:'scale(.9)'},{transform:'none'}],{duration:180})}}
 // custom scare builder, shared as a WhatsApp link
@@ -1023,7 +1031,7 @@ function endCall(acc){callOn=false;clearInterval(callIv);$('call').style.display
  if(acc){ach('call');S('see',{vol:1.8,rate:.9});setTimeout(()=>{paused=false;last=performance.now();scare(true,false)},2600)}else{paused=false;last=performance.now();setTimeout(()=>S('laugh',{pos:around(2,4),vol:1.2,ref:1}),2500)}}
 $('calla').onclick=()=>endCall(true);$('calld').onclick=()=>endCall(false);
 // guard dog
-let dog=null;if(has('dog')&&MODE!='prank'&&MODE!='monster')new GLTFLoader().load(U('glb/dog.glb'),gl=>{const h=gl.scene;h.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(h),z0=bb.getSize(new THREE.Vector3()),k=.7/z0.y;h.scale.setScalar(k);h.position.y=-bb.min.y*k;h.traverse(o=>{if(o.isMesh)o.castShadow=true});
+let dog=null;if(has('dog')&&MODE!='prank'&&MODE!='monster')new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U('glb/dog.glb'),gl=>{const h=gl.scene;h.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(h),z0=bb.getSize(new THREE.Vector3()),k=.7/z0.y;h.scale.setScalar(k);h.position.y=-bb.min.y*k;h.traverse(o=>{if(o.isMesh)o.castShadow=true});
  const g0=new THREE.Group();g0.add(h);g0.position.set(P.x,0,P.z+1);sc.add(g0);dog={g:g0,in:h,bT:0,ph:0}},undefined,()=>{});
 // rear-view helmet camera
 const rcam=new THREE.PerspectiveCamera(75,16/9,.05,60);rcam.rotation.y=Math.PI;cam.add(rcam);
@@ -1036,8 +1044,8 @@ function stunAt(x,z,fx){if(fx){S('bang',{pos:{x,y:.5,z},vol:1.8,ref:4});const d=
  if(MPCL)return;MONS.forEach(M=>{if(M.active&&Math.hypot(M.g.position.x-x,M.g.position.z-z)<14){M.stun=5;M.chase=false;M.flee=false}});if(fx)hint('💥 המפלצות מסונוורות ל-5 שניות!',2000)}
 function extra2(dt){if(!started||over)return;
  if(MIDNIGHT&&MODE!='prank'){scT-=dt*.6;mimT-=dt}
- if((MODE=='story'||MODE=='endless')&&!nameDone){nameT-=dt;if(nameT<=0){nameDone=nameOnWall();if(!nameDone)nameT=4}}
- if((MODE=='story'||MODE=='endless'||MODE=='daily')&&callT>0&&mview<0&&!hiding){callT-=dt;if(callT<=0&&lastD>8)fakeCall();else if(callT<=0)callT=10}
+ if((MODE=='story'||MODE=='endless')&&!nameDone){nameT-=dt;if(nameT<=0&&canScare()){markS();nameDone=nameOnWall();if(!nameDone)nameT=4}}
+ if((MODE=='story'||MODE=='endless'||MODE=='daily')&&callT>0&&mview<0&&!hiding){callT-=dt;if(callT<=0&&lastD>8&&canScare())markS(),fakeCall();else if(callT<=0)callT=10}
  if(dog){const g0=dog.g,tx=P.x+Math.sin(yaw)*1.4+Math.cos(yaw)*.6,tz=P.z+Math.cos(yaw)*1.4-Math.sin(yaw)*.6,dx=tx-g0.position.x,dz=tz-g0.position.z,d=Math.hypot(dx,dz);
   if(d>.15&&!wall(g0.position.x+dx*.2,g0.position.z+dz*.2)){const sp0=Math.min(d*2.2,6)*dt;g0.position.x+=dx/d*sp0;g0.position.z+=dz/d*sp0;let dr=Math.atan2(dx,dz)-g0.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g0.rotation.y+=dr*Math.min(1,dt*6);dog.ph+=dt*12}
   if(d>9){g0.position.set(tx,0,tz)}dog.in.position.y=Math.abs(Math.sin(dog.ph))*.04+(dog.in.userData.y0??(dog.in.userData.y0=dog.in.position.y))-(dog.in.userData.y0?0:0);dog.bT-=dt;
@@ -1067,8 +1075,8 @@ $('roarb').onclick=roar;
 function queenTick(M,dt,d,mdx,mdz){M.g.rotation.y=Math.atan2(mdx,mdz);mPlay(M,d<3?'attack':'idle');M.spT-=dt;if(M.spT<=0&&M.kids<3&&d<26){M.spT=22;M.kids++;const K=addHunter(MONS.find(x=>x.key=='hair')?'hair':'ghoul',[Math.floor(M.g.position.x/T),Math.floor(M.g.position.z/T)],false);K.kid=true;K.life=45;K.g.scale.setScalar(.5);K.t=Object.assign({},K.t,{spd:4.6,walk:2.4,see:16,hear:12,name:'ילד'});
   K.onDie=()=>M.kids--;mChase(K);K.lastC=[Math.floor(P.x/T),Math.floor(P.z/T)];S(['scream_w1','scream_w2'],{pos:{x:M.g.position.x,y:3,z:M.g.position.z},vol:1.6,rate:1.3,ref:5});if(d<20)m('👑 מלכת הקן שלחה את אחד הילדים שלה...',2500)}}
 // storm and lightning
-const ltn=new THREE.AmbientLight(0xc8dcff,0);sc.add(ltn);let stormT=rr(18,35),ltnT=0;
-function stormTick(dt){if(MODE=='prank'&&PSTYLE=='quiet')return;stormT-=dt;if(stormT<=0){stormT=rr(22,45);ltnT=.45;setTimeout(()=>S('thunder',{vol:1.1}),rr(300,1400));if(MODE!='monster'&&MODE!='prank'&&Math.random()<.35)setTimeout(()=>{if(!over&&mview<0&&showGhost(P.x,P.z,yaw,rr(8,11),.35))sting(.3)},120)}
+const ltn=new THREE.AmbientLight(0xc8dcff,0);sc.add(ltn);let stormT=rr(30,60),ltnT=0;
+function stormTick(dt){if(MODE=='prank'&&PSTYLE=='quiet')return;stormT-=dt;if(stormT<=0){stormT=rr(45,90);ltnT=.45;setTimeout(()=>S('thunder',{vol:1.1}),rr(300,1400));if(MODE!='monster'&&MODE!='prank'&&Math.random()<.35&&canScare())markS(),setTimeout(()=>{if(!over&&mview<0&&showGhost(P.x,P.z,yaw,rr(8,11),.35))sting(.3)},120)}
  if(ltnT>0){ltnT-=dt;ltn.intensity=(ltnT>.32||(ltnT<.2&&ltnT>.12))?2.6:0}else ltn.intensity=0}
 // walls that move when you are not looking
 const MW=[];{const cands=[];for(let j=1;j<W-1;j++)for(let i=1;i<W-1;i++){if(g[j*W+i]||roomAt(i,j)>=0||(i+j)%2==1)continue;const ax=!g[j*W+i-1]&&!g[j*W+i+1]&&g[(j-1)*W+i]&&g[(j+1)*W+i],az=!g[(j-1)*W+i]&&!g[(j+1)*W+i]&&g[j*W+i-1]&&g[j*W+i+1];
@@ -1088,7 +1096,7 @@ function mrTick(){if(!MR.length||MR.done||MODE=='monster')return;if(Math.hypot(P
 const STEALTH=MODE=='endless'&&ENDN%4==0;
 function stealthTick(){if(!STEALTH||mview>=0)return;torch=false;hemi.intensity=.9;hemi.color.set(0x30ff50);FX.uniforms.grain.value=.18;$('tb').style.display='none';if(!window._stc){window._stc=1;m('🤫 קומת התגנבות: אין פנס. רק ראיית לילה והאוזניים שלך',4500)}}
 const NARR={1:['הקומה הראשונה מאחוריך.','אבל בית החולים הר השקט לא נגמר כאן.','במרתף, במקום שבו שמרו את המתים, משהו התעורר.','וכל צעד שלך... הוא שומע.'],2:['שרדת את המרתף.','נשארה קומה אחת. אגף הניתוחים.','המקום שבו הכל התחיל. אף רופא לא יצא משם.','והלילה... הם מחכים לך.']};
-function extra3(dt){prankTick(dt);if(!started||over)return;stormTick(dt);mwTick(dt);mrTick();stealthTick();injTick(dt,Math.hypot(K.KeyW||K.KeyS||K.KeyA||K.KeyD?1:0,jv.x,jv.y)>.1)}
+function extra3(dt){prankTick(dt);tutTick(dt);if(!started||over)return;stormTick(dt);mwTick(dt);mrTick();stealthTick();injTick(dt,Math.hypot(K.KeyW||K.KeyS||K.KeyA||K.KeyD?1:0,jv.x,jv.y)>.1)}
 
 // ---------- traitor & hide-and-seek, mimic friend, stairwells, leaderboard, VR ----------
 let mpGame='coop';const GD={coop:'בורחים ביחד מהמפלצות',traitor:'אחד מכם בוגד בסוד ותוקף את האחרים. אין מפלצות... חוץ ממנו',hide:'אחד המחפש-מפלצת, כל השאר מתחבאים 3 דקות'};
@@ -1146,6 +1154,27 @@ function vrStop(){vrStereo=false;removeEventListener('deviceorientation',onDev);
 $('vrb').onclick=vrStart;$('vrx').onclick=vrStop;
 addEventListener('touchstart',e=>{if(vrStereo&&!e.target.closest('button'))K.KeyW=true},{passive:true});addEventListener('touchend',()=>{if(vrStereo)K.KeyW=false},{passive:true});
 
+// ---------- tutorial, monster search helpers, scare budget, menu, install ----------
+let lastScare=-99;const canScare=(gap=20)=>el-lastScare>gap&&el>20&&!chase;const markS=()=>{lastScare=el};
+function searchCell(c){const L=open.filter(o=>Math.abs(o[0]-c[0])+Math.abs(o[1]-c[1])<=5);const rm=L.filter(o=>roomAt(o[0],o[1])>=0);const P0=rm.length&&Math.random()<.5?rm:L;return P0.length?P0[rnd(P0.length)]:open[rnd(open.length)]}
+function wanderCell(){if(ROOMS.length&&Math.random()<.4){const r0=ROOMS[rnd(ROOMS.length)];return[r0.i0+1,r0.j0+1]}return open[rnd(open.length)]}
+$('frb').onclick=()=>{$('sub1').hidden=!$('sub1').hidden;$('sub2').hidden=true};$('modb').onclick=()=>{$('sub2').hidden=!$('sub2').hidden;$('sub1').hidden=true};
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instb').hidden=false});$('instb').onclick=()=>{if(instEv){instEv.prompt();instEv=null;$('instb').hidden=true}};
+// tutorial on the very first game
+let tutHold=false,tut=null;try{if(MODE=='story'&&LEVEL==1&&!localStorage.getItem('esc_tut'))tut={i:-1,t:0}}catch(e){}
+const TUT=[[()=>touch?'👀 גרור באצבע בצד ימין של המסך כדי להסתכל סביב':'👀 הזז את העכבר כדי להסתכל סביב',st=>Math.abs(yaw-st.y0)>1],
+ [()=>touch?'🚶 השתמש במקל בצד שמאל כדי ללכת':'🚶 לך עם W A S D (או החצים)',st=>Math.hypot(P.x-st.x0,P.z-st.z0)>4],
+ [()=>'🔦 כבה והדלק את הפנס'+(touch?' (כפתור פנס)':' (F)')+'. הסוללה נגמרת, אז תחסוך',st=>st.tg>=2],
+ [()=>'🏃 רוץ'+(touch?' (כפתור ריצה)':' (Shift)')+'. אבל זהירות: ריצה מרעישה והמפלצות שומעות',st=>runT>1],
+ [()=>'🗝️ חפש 3 מפתחות. הם מנצנצים על עגלות ועל הרצפה',st=>st.t>7],
+ [()=>'🚪 שומע מפלצת קרובה? התחבא בארון ('+(touch?'כפתור פעולה':'E')+' ליד ארון). והן מתעוררות... עכשיו',st=>st.t>8],
+ [()=>'בהצלחה. אל תסתכל אחורה 😈',st=>st.t>4]];
+let tutLastTorch=null;function tutTick(dt){if(!tut||!started||over)return;tutHold=tut.i<4;
+ if(tut.i<0||TUT[tut.i][1](tut)){tut.i++;if(tut.i>=TUT.length){endTut();return}Object.assign(tut,{t:0,y0:yaw,x0:P.x,z0:P.z,tg:0});$('tut').style.display='block';$('tutt').textContent=TUT[tut.i][0]();$('tutp').textContent='שלב '+(tut.i+1)+' מתוך '+TUT.length;tone(700,900,'sine',.15,.12)}
+ tut.t+=dt;if(tutLastTorch!==null&&torch!==tutLastTorch)tut.tg++;tutLastTorch=torch}
+function endTut(){tut=null;tutHold=false;$('tut').style.display='none';try{localStorage.setItem('esc_tut','1')}catch(e){}}
+$('tutx').onclick=endTut;
+
 // ---------- pathfinding ----------
 function step(f,t){const q=[f],p=new Map([[f[1]*W+f[0],null]]);
  while(q.length){const c=q.shift();if(c[0]==t[0]&&c[1]==t[1])break;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=c[0]+a,ny=c[1]+b,id=ny*W+nx;if(!g[id]&&!p.has(id)){p.set(id,c);q.push([nx,ny])}}}
@@ -1183,7 +1212,7 @@ async function startGame(intro){if(started)return;$('go').disabled=true;$('go2')
  if(intro){const iv=$('iv');iv.src=U('vid/intro.mp4');iv.volume=Math.min(1,CFG.vol);const pl0=iv.play();$('intro').style.display='block';$('introt').textContent='בית החולים "הר השקט" נסגר ב-1987. הלילה, אתה בפנים.';setTimeout(()=>$('introt').style.opacity=1,600);
   await initA();musVol('mus_menu',0,1);await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;iv.pause();$('intro').style.display='none';res()};iv.onended=fin;iv.onerror=fin;$('skip').onclick=fin;if(pl0&&pl0.catch)pl0.catch(fin);setTimeout(fin,13000)})}
  await initA();await decodeAll();musVol('mus_menu',0,1.5);$('menu').style.display='none';started=true;if(MODE!='prank')document.body.classList.add('playing');el=0;last=performance.now();
- if(MODE!='prank'){loopSrc('mus_tension',.0);loopSrc('mus_chase',0);musVol('mus_tension',.32,3)}else musVol('amb',.35,1);
+ if(MODE!='prank'){loopSrc('mus_tension',.0);loopSrc('mus_chase',0);musVol('mus_tension',.24,3)}else musVol('amb',.35,1);
  $('set').style.display=MODE=='prank'?'none':'block';$('ctl').classList.add('on');$('xb').hidden=!has('xray')||MODE=='prank';$('nb').hidden=!has('nv')||MODE=='prank';buildCamUI();invUI();if(CD['6666'])tubes.forEach(t=>t.dead=true);
  if(MODE=='prank'){['cb','run','snb','bb','fbb'].forEach(k=>$(k).style.display='none');$('hud').style.display='none';keys.forEach(k=>k.visible=false);prankT=prankDelay}
  if(has('radar')&&MODE!='prank')$('rad').style.display='block';if(has('compass')&&MODE!='prank')$('cmp').style.display='block';
@@ -1254,7 +1283,7 @@ function allFoci(local){const L=[];if(local&&!over&&!mp.dead&&!mp.esc)L.push(LOC
 function pickFocus(M,foci){let best=foci[0],bd=1e9;for(const F of foci){const q=Math.hypot(F.x-M.g.position.x,F.z-M.g.position.z)*(M.fo==F?.75:1);if(q<bd){bd=q;best=F}}M.fo=best;return best}
 function netMon(M,dt){const o=M.net;if(!o)return;M.active=!!o.v;M.g.visible=!!o.v;const k=Math.min(1,dt*10);M.g.position.x+=(o.x-M.g.position.x)*k;M.g.position.z+=(o.z-M.g.position.z)*k;let dr=o.r-M.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));M.g.rotation.y+=dr*k;M.chase=!!o.c;if(o.a)mPlay(M,o.a);if(o.b&&!M.boss){M.boss=true;M.g.scale.setScalar(1.7)}if(o.s&&Math.abs(M.g.scale.x-o.s)>.01)M.g.scale.setScalar(o.s);
  if(M.chase&&M.active){M.gl=(M.gl||0)-dt;if(M.gl<=0){S(['growl1','growl2'],{pos:{x:M.g.position.x,y:2.2,z:M.g.position.z},vol:1.2,ref:3});M.gl=rr(2.2,3.5)}}}
-function monsterLoop(dt,lit,local){let d=99,near=null;
+function monsterLoop(dt,lit,local){let d=99,near=null;if(tutHold){MONS.forEach(M=>M.active&&mPlay(M,'idle'));return{d,near}}
  if(MPCL)MONS.forEach(M=>netMon(M,dt));
  else{const foci=MODE=='mp'?allFoci(local):null;for(const M of MONS){if(!M.active)continue;let F=LOCALF;if(foci){if(!foci.length){mPlay(M,'idle');continue}F=pickFocus(M,foci)}aiStep(M,dt,F.me?lit:F.lit,F)}}
  if(local)for(const M of MONS){if(!M.active)continue;const dm=Math.hypot(M.g.position.x-P.x,M.g.position.z-P.z);if(dm<d){d=dm;near=M}}
@@ -1270,14 +1299,15 @@ function aiStep(M,dt,lit,F){F=F||LOCALF;const g0=M.g.position,mdx=F.x-g0.x,mdz=F
  if(M.key=='hair'&&!M.shadow&&((!lit&&!F.nv)||(F.me&&blk>0))&&!F.hid){M.tp=(M.tp??8)-dt;if(M.tp<=0&&d>5){M.tp=14;for(let k=0;k<30;k++){const c=open[rnd(open.length)],cx0=cc(c[0]),cz0=cc(c[1]),dd0=Math.hypot(cx0-F.x,cz0-F.z);F.look(_f);if(dd0>4&&dd0<8&&((cx0-F.x)*_f.x+(cz0-F.z)*_f.z)<0){g0.set(cx0,0,cz0);M.chase=true;M.lastC=[Math.floor(F.x/T),Math.floor(F.z/T)];S('whisper',{pos:{x:cx0,y:1.6,z:cz0},vol:1.3,ref:2});break}}}}
  const sees=!F.hid&&d<(lit||F.nv?(F.nv?6:M.t.see):5)&&los(g0.x,g0.z,F.x,F.z);
  if(F.flare>0&&d<9){M.chase=false;if(!M.flee){M.flee=true;let best=open[0],bd=0;open.forEach(c=>{const q=Math.hypot(cc(c[0])-F.x,cc(c[1])-F.z);if(q>bd&&q<30){bd=q;best=c}});M.tgt=best}}else M.flee=false;
- if(!M.flee&&(sees||(!F.hid&&d<F.noise*(M.key=='ghoul'?1.4:1)))){mChase(M);M.inv=0;M.lastC=[Math.floor(F.x/T),Math.floor(F.z/T)]}else if(M.chase){M.lost+=dt;if(M.lost>5)M.chase=false}
+ if(!M.flee&&(sees||(!F.hid&&d<F.noise*(M.key=='ghoul'?1.4:1)*(M.pauseT>0?2:1)))){mChase(M);M.inv=0;M.pauseT=0;M.search=null;M.lastC=[Math.floor(F.x/T),Math.floor(F.z/T)]}else if(M.chase){M.lost+=dt;if(M.lost>5){M.chase=false;M.search={n:4};M.tgt=M.lastC||M.tgt}}
  if(M.inv>0)M.inv-=dt;
- const mc=[Math.floor(g0.x/T),Math.floor(g0.z/T)];let target=F.me&&hiding&&M.sawHide?hiding.cell:M.chase?M.lastC:M.tgt;if(!M.chase&&!M.flee&&mc[0]==M.tgt[0]&&mc[1]==M.tgt[1]&&!(M.inv>0))M.tgt=open[rnd(open.length)];
+ const mc=[Math.floor(g0.x/T),Math.floor(g0.z/T)];let target=F.me&&hiding&&M.sawHide?hiding.cell:M.chase?M.lastC:M.tgt;if(!M.chase&&!M.flee&&mc[0]==M.tgt[0]&&mc[1]==M.tgt[1]&&!(M.inv>0)){if(M.search&&M.search.n>0){M.search.n--;M.pauseT=rr(1.2,2.4);if(d<16)S('breath',{pos:{x:g0.x,y:1.8,z:g0.z},vol:.7,rate:.7,ref:2});M.tgt=searchCell(M.lastC||mc)}else{M.search=null;M.pauseT=rr(.5,1.5);M.tgt=wanderCell()}}
  if(F.me&&hiding&&M.sawHide&&d<1.6){M.grab=(M.grab||0)+dt;mPlay(M,'attack');if(M.grab>.9){unhide();die(M)}return d}
  const nx=step(mc,target),px=cc(nx[0]),pz=cc(nx[1]),ddx=px-g0.x,ddz=pz-g0.z,dd=Math.hypot(ddx,ddz);
  const DR=RD.find(D=>D.closed&&D.i==nx[0]&&D.j==nx[1]&&Math.hypot(D.g.position.x-g0.x,D.g.position.z-g0.z)<2.2);
  if(DR){M.bT=(M.bT||0)-dt;mPlay(M,'idle');M.g.rotation.y=Math.atan2(ddx,ddz);if(M.bT<=0){M.bT=.7;S('bash',{pos:{x:DR.g.position.x,y:1.2,z:DR.g.position.z},vol:1.4,ref:3});DR.sh=.35;if(d<7)vib(70)}DR.hp-=dt;
   if(DR.hp<=0){DR.broken=true;DR.closed=false;DR.pans.forEach(p=>p.visible=false);S('break',{pos:{x:DR.g.position.x,y:1.2,z:DR.g.position.z},vol:1.5,ref:3});if(d<10){shake=.5;flash(.1)}}return d}
+ if(M.pauseT>0&&!M.chase&&!M.flee){M.pauseT-=dt;mPlay(M,'idle');return d}
  const msp=(M.flee||M.inv>0?M.t.walk*1.9:M.chase?M.t.spd+got*.25:M.t.walk)*LV.spd*(M.frozen?0:1)*(M.shadow?(lit?1.15:0):1)*(M.key=='nurse'&&M.chase?1.25:1)*(CD['8888']?1.45:1)*(M.boss?1.3:1);let moving=false;if(dd>.05){g0.x+=ddx/dd*Math.min(msp*dt,dd);g0.z+=ddz/dd*Math.min(msp*dt,dd);moving=true}
  const want=M.chase&&d<12?Math.atan2(mdx,mdz):Math.atan2(ddx,ddz);let dr=want-M.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));M.g.rotation.y+=dr*Math.min(1,dt*6);
  mPlay(M,!moving?'idle':M.chase?'run':'walk');
@@ -1361,7 +1391,7 @@ function update(dt){if(CD['7777'])st=1;
  if(behind){behind.t-=dt;cam.getWorldDirection(_f);const bx=behind.x-P.x,bz=behind.z-P.z,bl=Math.hypot(bx,bz);
   if(bl>.1&&(_f.x*bx+_f.z*bz)/bl>.85){showGhost(P.x,P.z,yaw,1.4,.35);scare(false,false);behind=null}else if(behind.t<=0)behind=null}
  // ---- ambient horror director ----
- evT-=dt;if(evT<=0&&mview<0&&MODE!='prank'&&MODE!='monster'){evT=rr(5,10);const e=rnd(15);
+ evT-=dt;if(evT<=0&&mview<0&&MODE!='prank'&&MODE!='monster'&&canScare(12)){evT=rr(12,22);lastScare=el;const e=rnd(15);
   if(e==0)S('whisper',{pos:around(1,3),vol:1});
   else if(e==1)S(['scream_w1','scream_w2'],{pos:around(14,24),vol:1.4,ref:6});
   else if(e==2)S(['scream_m1','scream_m2'],{pos:around(12,22),vol:1.3,ref:6});
