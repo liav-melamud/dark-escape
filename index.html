@@ -204,6 +204,8 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {StereoEffect} from 'three/addons/effects/StereoEffect.js';
+// models embedded as data: URIs are decoded here instead of fetched (some viewers cannot fetch them), and textures inside models load through <img>
+{const L0=GLTFLoader.prototype.load;GLTFLoader.prototype.load=function(url,onLoad,onProg,onErr){if(typeof url=='string'&&url.startsWith('data:')){const fail=e=>{onErr?onErr(e):console.warn(e)};try{const b=atob(url.slice(url.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);this.register(pr=>{pr.textureLoader=new THREE.TextureLoader(pr.options.manager);return{name:'img_tex'}});this.parse(u.buffer,'',onLoad,fail)}catch(e){fail(e)}return}return L0.call(this,url,onLoad,onProg,onErr)}}
 
 const U=p=>(window.ASSETS&&window.ASSETS[p])||p.replace(/^(tex|glb|snd|vid)\//,''),$=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n),rr=(a,b)=>a+Math.random()*(b-a),touch='ontouchstart' in window||navigator.maxTouchPoints>0,fine=matchMedia('(any-pointer:fine)').matches,pureTouch=touch&&!fine;
 // quality: 0 low, 1 high, 2 ultra (gaming PCs); default = the best this device should handle
