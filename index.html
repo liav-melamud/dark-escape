@@ -613,11 +613,11 @@ function gAct(n,ts=1){const a=gActs[n];if(!a)return;a.timeScale=ts;if(gCur==a)re
 function ghostTick(dt){if(!ghostG.visible)return;gT-=dt;if(gMove){ghostG.position.x+=gMove.vx*dt;ghostG.position.z+=gMove.vz*dt;gMove.t-=dt;if(gMove.t<=0){const f=gMove.end;gMove=null;f&&f()}}if(gT<=0)hideGhost()}
 function hideGhost(){ghostG.visible=false;ghostG.position.y=0;if(ghost)ghost.rotation.z=0;gMove=null;gAct('idle')}
 const keysT=Object.keys(TYPES);let nLoad=0;
-keysT.forEach(k=>{total++;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U(TYPES[k].file),gl=>{gl.scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(gl.scene);gl.hgt=bx.max.y-bx.min.y;gl.minY=bx.min.y;let root;gl.scene.traverse(o=>{if(o.isBone&&!root)root=o});gl.animations.forEach(c=>{if(root)stripRoot(c,root.name)});LOADED[k]=gl;done()},undefined,done);
+keysT.forEach(k=>{total++;new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U(TYPES[k].file),gl=>{gl.scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(gl.scene);gl.hgt=bx.max.y-bx.min.y;gl.minY=bx.min.y;let root;gl.scene.traverse(o=>{if(o.isBone&&!root)root=o});gl.animations.forEach(c=>{if(root)stripRoot(c,root.name)});LOADED[k]=gl;done()},undefined,()=>{setTimeout(()=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(U(TYPES[k].file),gl=>{gl.scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(gl.scene);gl.hgt=bx.max.y-bx.min.y;gl.minY=bx.min.y;let root;gl.scene.traverse(o=>{if(o.isBone&&!root)root=o});gl.animations.forEach(c=>{if(root)stripRoot(c,root.name)});LOADED[k]=gl;done()},undefined,done),1500)});
  function done(){loaded++;prog();if(++nLoad==keysT.length)setupMonsters()}});
 function setupMonsters(){const av=keysT.filter(k=>LOADED[k]);
- if(!av.length){const dk=new THREE.MeshStandardMaterial({color:0x0a0908,roughness:1}),g0=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2,8),dk);b.position.y=1;g0.add(b);g0.position.set(cc(MS[0]),0,cc(MS[1]));sc.add(g0);
-  M1={g:g0,m:g0,mixer:null,acts:{},head:null,t:TYPES.ghoul,key:'ghoul',chase:false,lost:0,lastC:[1,1],tgt:open[0],mstep:0,gl:0,brT:0,active:true,eyes:[]};MONS.push(M1);return}
+ if(!av.length){const dk=new THREE.MeshStandardMaterial({color:0x0a0908,roughness:1}),g0=new THREE.Group();g0.visible=false;g0.position.set(cc(MS[0]),0,cc(MS[1]));sc.add(g0);
+  M1={g:g0,m:g0,mixer:null,acts:{},head:null,t:TYPES.ghoul,key:'ghoul',chase:false,lost:0,lastC:[1,1],tgt:open[0],mstep:0,gl:0,brT:0,active:true,eyes:[]};M1.active=false;MONS.push(M1);console.warn('monster models failed to load');return}
  const k1=av[rnd(av.length)];M1=addHunter(k1,MS,true);const rest=av.filter(k=>k!=k1).sort(()=>Math.random()-.5);
  if(rest[0]){M2=addHunter(rest[0],EX,HQ);if(LV.hunters<2){M2.active=false;M2.g.visible=false}}
  if(rest[1]&&(LEVEL==3||MODE=='daily'||MODE=='endless'&&ENDN>=5)){M3=addHunter(rest[1],EX,false);M3.active=false;M3.g.visible=false}
@@ -914,7 +914,8 @@ function botTick(dt){BOTS.forEach(b=>{if(b.dead||b.esc)return;const cell=[Math.f
  if(b.frozen>0){b.frozen-=dt;return}b.panic=Math.max(0,(b.panic||0)-dt);b.scT=Math.max(0,(b.scT||0)-dt);if(MODE=='monster'&&th&&td<8&&b.scT<=0){b.scT=6;S(['scream_w1','scream_w2'],{pos:{x:b.x,y:1.6,z:b.z},vol:1.2,ref:3})}
  b.think-=dt;let run=false;
  if(th&&td<(MODE=='monster'?10:7)){run=true;if(b.think<=0||!b.flee){b.think=1;b.flee=true;let best=b.tgt,bs=-1e9;for(let k=0;k<16;k++){const c=open[rnd(open.length)],cx0=cc(c[0]),cz0=cc(c[1]);const v0=Math.hypot(cx0-th.x,cz0-th.z)-Math.hypot(cx0-b.x,cz0-b.z)*.6;if(v0>bs){bs=v0;best=c}}b.tgt=best}}
- else{if(b.flee){b.flee=false;b.think=0}if(b.think<=0){b.think=2.5;let tg=null,bd=1e9;keys.forEach(k=>{if(!k.visible)return;const q=Math.hypot(k.position.x-b.x,k.position.z-b.z);if(q<bd){bd=q;tg=[Math.floor(k.position.x/T),Math.floor(k.position.z/T)]}});if(!tg&&gate.open)tg=EX;b.tgt=tg||open[rnd(open.length)]}}
+ else{if(b.flee){b.flee=false;b.think=0}b.age=(b.age||0)+dt;if(b.think<=0){b.think=2.5;let tg=null,bd=1e9;const kn=b.age>(MODE=='monster'?90:60);keys.forEach(k=>{if(!k.visible)return;const q=Math.hypot(k.position.x-b.x,k.position.z-b.z);if(q<bd&&(kn||(q<9&&los(b.x,b.z,k.position.x,k.position.z)))){bd=q;tg=[Math.floor(k.position.x/T),Math.floor(k.position.z/T)]}});if(!tg&&gate.open)tg=EX;
+  if(tg)b.tgt=tg;else{const at=b.tgt&&Math.floor(b.x/T)==b.tgt[0]&&Math.floor(b.z/T)==b.tgt[1];if(!b.tgt||at||b.seek||Math.random()<.15){b.seek=false;const far0=open.filter(([a,b0])=>{const q=Math.hypot(cc(a)-b.x,cc(b0)-b.z);return q>8&&q<22});b.tgt=far0.length?far0[rnd(far0.length)]:open[rnd(open.length)]}}}}
  const nx=step(cell,b.tgt),px=cc(nx[0]),pz=cc(nx[1]),dx=px-b.x,dz=pz-b.z,dd=Math.hypot(dx,dz),v0=(b.panic>0?5:run?(MODE=='monster'?4:4.3):2.5);
  if(dd>.05){b.x+=dx/dd*Math.min(v0*dt,dd);b.z+=dz/dd*Math.min(v0*dt,dd);let dr=Math.atan2(-dx,-dz)-(b.y||0);dr=Math.atan2(Math.sin(dr),Math.cos(dr));b.y=(b.y||0)+dr*Math.min(1,dt*8)}b.run=run;
  keys.forEach(k=>{if(k.visible&&!k.forceTake&&Math.hypot(k.position.x-b.x,k.position.z-b.z)<1.1){k.forceTake=true;k.byNet=false;k.by='🤖 '+b.name;if(over)keysOver()}});
@@ -965,7 +966,8 @@ if(URLP.get('scare')){const pa=URLP.get('scare').split('-').map(Number);if(MODE!
 if(MODE=='monster'){$('menu').querySelector('h1').textContent='👹 אתה המפלצת';$('lvtag').textContent='תפוס את כל 3 האנשים לפני שהם אוספים מפתחות ובורחים';$('norm').hidden=false;['prk','dly','vsb','cont','mpb','monb'].forEach(k=>$(k).hidden=true)}}
 // monster mode: you are the monster, bots are the victims
 let monDone=false;$('monb').onclick=()=>{setMode('monster');location.reload()};
-if(MODE=='monster'){for(let i=0;i<3;i++){const id='bot'+i,c=open.filter(([a,b0])=>a+b0>6)[rnd(open.length-10)]||open[5];mp.players[id]={id,name:['נועה','איתי','מאיה'][i],bot:1,x:cc(c[0]),z:cc(c[1]),y:0,tgt:c,think:0};BOTS.push(mp.players[id])}}
+function botSpawn(){const ok=open.filter(([a,b0])=>{const x=cc(a),z=cc(b0);return Math.hypot(x-cc(1),z-cc(1))>14&&keys.every(k=>Math.hypot(k.position.x-x,k.position.z-z)>13)&&BOTS.every(q=>Math.hypot(q.x-x,q.z-z)>6)});return ok.length?ok[rnd(ok.length)]:open.filter(([a,b0])=>a+b0>6)[rnd(open.length-10)]||open[5]}
+if(MODE=='monster'){for(let i=0;i<3;i++){const id='bot'+i,c=botSpawn();mp.players[id]={id,name:['נועה','איתי','מאיה'][i],bot:1,x:cc(c[0]),z:cc(c[1]),y:0,tgt:c,think:0};BOTS.push(mp.players[id])}}
 function monsterMode(dt){if(monDone)return;FX.uniforms.red.value=Math.max(FX.uniforms.red.value,.28);roarCd=Math.max(0,roarCd-dt);$('roarb').querySelector('b').textContent=roarCd>0?Math.ceil(roarCd)+' שנ׳':'שאגה';
  BOTS.forEach(b=>{if(!b.dead&&!b.esc&&Math.hypot(b.x-P.x,b.z-P.z)<1.35){b.dead=true;S(['scream_w1','scream_w2','scream_m1'],{pos:{x:b.x,y:1.5,z:b.z},vol:1.5,ref:3});shake=.6;vib([120]);addPts(25,'טרף');if(b.av){b.av.g.rotation.x=-1.4;b.av.g.position.y=.25}m('תפסת את '+b.name+'!',2000)}});
  const alive=BOTS.filter(b=>!b.dead&&!b.esc).length;$('keys').textContent='🧍 '+alive+' · 🗝️ '+got+'/3';
