@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="משחק אימה תלת-ממדי בעברית. דף ליוטיוברים ולסטרימרים.">
+<meta property="og:title" content="בריחה מהחושך ליוצרים">
+<meta property="og:image" content="https://liav-melamud.github.io/dark-escape/press-cover.jpg">
+<title>בריחה מהחושך ליוצרים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and menacing
+   IDEA the poster and press sheet a horror studio hands to creators
+   PICTURE the key art with all four monsters, then the trailer playing large
+   COLOUR near-black red-brown ground, bone ink, blood red accent, sodium amber for links
+   TYPE Frank Ruhl Libre display + Heebo text
+   LAYOUT laptop: full-bleed key art with title over its dark top, trailer band, monster row of four, two-column creator features; phone: stacked */
+:root{color-scheme:dark;--bg:#0b0606;--panel:#160c0b;--ink:#efe6dc;--mute:#b3a397;--red:#e0241f;--amber:#ffcf6a;--line:#3a1f1c}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:17px/1.6 Heebo,system-ui,sans-serif;direction:rtl;overflow-x:clip}
+a{color:var(--amber)}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;min-height:min(92svh,760px);display:flex;align-items:flex-end;background:#000 url(press-cover.jpg) center/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,#0b060600 45%,#0b060600 70%,#0b0606cc)}
+.hero .in{position:relative;z-index:1;padding-block:40px 34px;width:100%}
+.hero p{max-width:620px;margin:0 0 18px;font-size:clamp(17px,2.2vw,21px);color:#fff;text-shadow:0 2px 10px #000}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;min-height:48px}
+.btn.p{background:var(--red);color:#fff;box-shadow:0 0 26px #e0241f77}
+.btn.s{border:1px solid #ffffff44;color:#fff;background:#00000066}
+h2{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 14px;letter-spacing:-.01em}
+section{padding-block:clamp(36px,6vw,72px)}
+.lead{color:var(--mute);max-width:680px;margin:0 0 26px}
+.vid{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+.vid video{width:100%;height:100%;display:block}
+.mons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mon{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mon img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;background:#2a2a2a}
+.mon div{padding:12px 14px}
+.mon b{font-family:"Frank Ruhl Libre",serif;font-size:22px;display:block}
+.mon span{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.f{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.f h3{margin:0 0 6px;font-size:20px}
+.f p{margin:0;color:var(--mute);font-size:16px}
+.f code,.steps code{background:#000;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--amber);font-size:15px;direction:ltr;unicode-bidi:isolate}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:start}
+.steps li::before{content:counter(s);font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:34px;color:var(--red);line-height:1}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--mute);font-size:16px;margin-top:18px}
+.facts b{color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px 40px}
+@media(max-width:860px){.mons{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{min-height:78svh}.btn{flex:1 1 100%;justify-content:center}}
+</style>
+
+</head>
+<body>
+<header class="hero">
+ <div class="in g"><div class="wrap">
+  <p>התעוררת בבית חולים נטוש. מצא 3 מפתחות ותברח, לפני שמשהו בחושך ימצא אותך קודם. משחק אימה תלת־ממדי בעברית, חינם, בלי התקנה, בטלפון ובמחשב.</p>
+  <div class="btns"><a class="btn p" href="https://liav-melamud.github.io/dark-escape/" target="_blank" rel="noopener">🔦 לשחק עכשיו</a><a class="btn s" href="#trailer">▶ לראות טריילר</a></div>
+  <div class="facts"><span><b>ז'אנר</b> אימה, הישרדות</span><span><b>שחקנים</b> לבד, עם חברים או עם בוטים</span><span><b>פלטפורמה</b> דפדפן בטלפון ובמחשב</span><span><b>שפה</b> עברית</span></div>
+ </div></div>
+</header>
+
+<section id="trailer" class="g"><div class="wrap">
+ <h2>טריילר</h2>
+ <p class="lead">צולם מתוך המשחק עצמו: משחק לבד ומשחק עם חברים או בוטים.</p>
+ <div class="vid"><video src="press-trailer.mp4" poster="press-poster.jpg" controls playsinline preload="metadata"></video></div>
+</div></section>
+
+<section class="g"><div class="wrap">
+ <h2>מי מחכה בחושך</h2>
+ <p class="lead">כל מפלצת צדה אחרת. ככל שהמשחק נמשך, עוד מפלצות מתעוררות.</p>
+ <div class="mons">
+  <div class="mon"><img src="press-crawler.webp" alt="הזוחלת"><div><b>הזוחלת</b><span>זוחלת על ארבע, הכי מהירה. שומעים את הציפורניים לפני שרואים אותה.</span></div></div>
+  <div class="mon"><img src="press-surgeon.webp" alt="המנתח"><div><b>המנתח</b><span>איטי, אבל רואה הכי רחוק. שומעים אותו לפי הסכין שנגררת.</span></div></div>
+  <div class="mon"><img src="press-burned.webp" alt="השרוף"><div><b>השרוף</b><span>כבד ושומע הכל. כל צעד רועש מושך אותו אליך.</span></div></div>
+  <div class="mon"><img src="press-mannequin.webp" alt="הבובות"><div><b>הבובות</b><span>זזות רק כשלא מסתכלים עליהן. אל תסתובב.</span></div></div>
+ </div>
+</div></section>
+
+<section class="g" style="background:linear-gradient(#0b0606,#140807 40%,#0b0606)"><div class="wrap">
+ <h2>נבנה בשביל יוצרי תוכן</h2>
+ <p class="lead">מצב יוטיובר נמצא בהגדרות של המשחק. הוא הופך כל משחק לתוכן מוכן.</p>
+ <div class="two">
+  <div class="f"><h3>😈 הצופים מפחידים אותך</h3><p>שמים קישור בצ'אט של הלייב, וכל צופה יכול לשלוח הפחדה בזמן שאתה משחק: רוח מולך, צרחה, פנס מהבהב, זוחלת או בהלה ענקית. השם של הצופה קופץ על המסך. יש הגבלה מובנית, כדי שלא יציפו אותך.</p></div>
+  <div class="f"><h3>🎬 קליפים לשורטס, אוטומטית</h3><p>המשחק שומר לבד את השניות שלפני ואחרי כל ג'אמפסקר. בסוף המשחק מקבלים רשימת קליפים להורדה, מוכנים לחיתוך לשורטס ולטיקטוק.</p></div>
+  <div class="f"><h3>😱 מונה הפחדות</h3><p>בראש המסך מופיע כמה פעמים קפצת וכמה פעמים נתפסת. בסוף יש מסך סיכום גדול, טוב לתמונה הממוזערת של הסרטון.</p></div>
+  <div class="f"><h3>🩸 גרסה אישית רק בשבילך</h3><p>קוד אישי בחנות של המשחק פותח את כל הפריטים, פנס בצבע דם, והשם שלך כתוב בדם על הקירות לאורך המשחק.</p></div>
+ </div>
+</div></section>
+
+<section class="g"><div class="wrap">
+ <h2>איך מתחילים סרטון</h2>
+ <ol class="steps">
+  <li><div>פותחים את <a href="https://liav-melamud.github.io/dark-escape/" target="_blank" rel="noopener">המשחק</a> בכרום במחשב. עדיף עם אוזניות.</div></li>
+  <li><div>בחנות כותבים את הקוד האישי שקיבלתם, או נכנסים מהקישור האישי שנשלח אליכם.</div></li>
+  <li><div>בהגדרות מדליקים 🎥 מצב יוטיובר, ולוחצים על "😈 הצופים מפחידים אותי". הקישור מועתק אוטומטית, ומדביקים אותו בצ'אט.</div></li>
+  <li><div>בוחרים רמת קושי. ב"קשה" מתעוררות יותר מפלצות ויותר מהר.</div></li>
+ </ol>
+</div></section>
+
+<footer class="g"><div class="wrap">בריחה מהחושך · נוצר על ידי לאון · המשחק חינמי לגמרי</div></footer>
+
+</body>
+</html>
