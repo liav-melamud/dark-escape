@@ -141,7 +141,7 @@ body.yt #hint{display:none!important}
 #pdel{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><div><span id="keys">🗝️ 0/3</span><span id="pts">⭐ 0</span></div><div id="stam" class="bar"><i></i></div><div id="bat" class="bar"><i></i></div><div id="fear" class="bar" title="פחד" hidden><i style="background:linear-gradient(90deg,#a0a0ff,#ff2a2a);width:0%"></i></div><div id="escit" style="font-size:15px;margin-top:4px"></div><div id="msg"></div></div>
+<div id="hud"><div><span id="keys">🗝️ 0/3</span><span id="pts">⭐ 0</span><b id="pro" hidden style="color:#ffd36a;margin:0 8px;border:1px solid #ffd36a;border-radius:6px;padding:0 6px;font-size:13px;display:inline-block;direction:ltr;white-space:nowrap">💎 PRO</b></div><div id="stam" class="bar"><i></i></div><div id="bat" class="bar"><i></i></div><div id="fear" class="bar" title="פחד" hidden><i style="background:linear-gradient(90deg,#a0a0ff,#ff2a2a);width:0%"></i></div><div id="escit" style="font-size:15px;margin-top:4px"></div><div id="msg"></div></div>
 <div id="js"><canvas id="jc" width="512" height="512"></canvas></div><div id="flash"></div>
 <div id="joy"><b></b></div><div id="hint"></div>
 <div id="ctl"><button id="cb" class="cb"><span>📹</span><b>מצלמות</b><small>C</small></button><button id="tb" class="cb act"><span>🔦</span><b>פנס</b><small>F</small></button><button id="run" class="cb"><span>🏃</span><b>ריצה</b><small>Shift</small></button><button id="xb" class="cb" hidden><span>👓</span><b>רנטגן</b><small>X</small></button><button id="nb" class="cb" hidden><span>🌙</span><b>לילה</b><small>N</small></button><button id="killb" class="cb" hidden><span>🔪</span><b>תקוף</b><small>R</small></button><button id="roarb" class="cb" hidden><span>👹</span><b>שאגה</b><small>R</small></button><button id="micb" class="cb" hidden><span>🎤</span><b>קול</b><small>V</small></button><button id="recb" class="cb"><span>⏺</span><b>הקלט</b><small>K</small></button><button id="snb" class="cb"><span>🤫</span><b>שקט</b><small>Q</small></button><button id="bb" class="cb" hidden><span>🍾</span><b>0</b><small>G</small></button><button id="gb" class="cb" hidden><span>💥</span><b>0</b><small>T</small></button><button id="fbb" class="cb" hidden><span>🔥</span><b>0</b><small>R</small></button><button id="actb" class="cb wide" hidden><span>✋</span><b>פעולה</b><small>E</small></button></div>
@@ -161,7 +161,7 @@ body.yt #hint{display:none!important}
 <div id="menu" class="ov"><h1>בריחה מהחושך</h1><div id="lvtag"></div>
 <div id="mMain" class="msec"><p>התעוררת בבית חולים נטוש. מצא 3 מפתחות בכל קומה, פתח את דלת הברזל וברח.</p>
 <p style="font-size:14px">🎧 עם אוזניות ובחושך זה הכי מפחיד<span class="pch"> · WASD, עכבר, Shift ריצה, F פנס, E פעולה</span></p>
-<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled style="font-size:24px;padding:16px 44px">טוען...</button><button id="cont" class="sec" hidden></button></div><div id="crb" hidden style="color:#ff5a5a;font-size:18px;font-weight:700;text-shadow:0 0 12px #f00"></div><div class="row" id="dfrow"><button class="sec dfb" data-d="0">🙂 קל</button><button class="sec dfb" data-d="1">😨 בינוני</button><button class="sec dfb" data-d="2">💀 קשה</button></div>
+<div class="ptsbig" id="mpts"></div><div class="row"><button id="go" disabled style="font-size:24px;padding:16px 44px">טוען...</button><button id="cont" class="sec" hidden></button></div><div id="crb" hidden style="color:#ff5a5a;font-size:18px;font-weight:700;text-shadow:0 0 12px #f00"></div><div class="row" id="dfrow"><button class="sec dfb" data-d="0">🙂 קל</button><button class="sec dfb" data-d="1">😨 בינוני</button><button class="sec dfb" data-d="2">💀 קשה</button><button class="sec dfb" data-d="3">☠️ סיוט</button></div><div id="dfwarn" hidden style="color:#ff6a6a;font-size:14px;max-width:420px;margin:2px auto">⚠️ בהלות חזקות, הבזקים וצעקות. לא מתאים למי שרגיש להבזקים.</div>
 <div class="row"><button id="frb" class="sec">👥 עם חברים</button><button id="modb" class="sec">🎮 מצבים מיוחדים</button></div>
 <div class="row" id="sub1" hidden><button id="mpb">🌐 מרובה משתתפים</button><button id="vsb" class="sec">🏁 תחרות על אותו מכשיר</button><button id="prk" class="sec">😈 מצב הפחדה</button></div>
 <div class="row" id="sub2" hidden><button id="endb2" class="sec">♾️ אינסופי</button><button id="monb" class="sec">👹 שחק בתור המפלצת</button><button id="dly" class="sec">📅 אתגר יומי</button></div>
@@ -233,8 +233,8 @@ const LVS=[null,{name:'קומה 1 · המחלקות',N:8,rooms:4,spd:1,fog:.11,d
  {name:'מרתף · חדר המתים',N:9,rooms:5,spd:1.08,fog:.13,doors:5,hunters:2,force:['morgue','kids']},
  {name:'אגף הניתוחים · הקומה האחרונה',N:10,rooms:6,spd:1.18,fog:.12,doors:6,hunters:2,force:['surgery','cell']}];
 const LV=MODE=='prank'?Object.assign({},LVS[1],{name:'סיור',fog:.09}):MODE=='daily'?Object.assign({},LVS[2],{name:'אתגר יומי',N:9}):MODE=='monster'?Object.assign({},LVS[1],{name:'אתה המפלצת',fog:.08}):MODE=='endless'?{name:'♾️ אינסופי · קומה '+ENDN,N:Math.min(12,7+Math.ceil(ENDN/2)),rooms:Math.min(7,3+Math.floor(ENDN/2)),spd:Math.min(1.6,1+ENDN*.05),fog:.11+Math.min(.04,ENDN*.004),doors:3+Math.min(5,ENDN),hunters:ENDN>=3?2:1,force:[]}:LVS[LEVEL];
-const DFS=[{n:'🙂 קל',spd:1,see:1,hear:1,lost:5,bat:1,wake:3,pts:1},{n:'😨 בינוני',spd:1.15,see:1.25,hear:1.3,lost:8,bat:1.3,wake:2,pts:1.5},{n:'💀 קשה',spd:1.3,see:1.5,hear:1.6,lost:12,bat:1.7,wake:1,pts:2}];
-let DF=0;try{DF=Math.min(2,Math.max(0,+localStorage.getItem('esc_diff')||0))}catch(e){}
+const DFS=[{n:'🙂 קל',spd:1,see:1,hear:1,lost:5,bat:1,wake:3,pts:1},{n:'😨 בינוני',spd:1.15,see:1.25,hear:1.3,lost:8,bat:1.3,wake:2,pts:1.5},{n:'💀 קשה',spd:1.3,see:1.5,hear:1.6,lost:12,bat:1.7,wake:1,pts:2},{n:'☠️ סיוט',spd:1.4,see:1.8,hear:2,lost:18,bat:2,wake:0,pts:4}];
+let DF=0;try{DF=Math.min(3,Math.max(0,+localStorage.getItem('esc_diff')||0))}catch(e){}
 const DFC=()=>DFS[DF]||DFS[0];
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const URLP=new URLSearchParams(location.search);
@@ -283,7 +283,7 @@ function openShop(){$('shop').style.display='flex';document.exitPointerLock?.();
 $('shopb').onclick=openShop;$('shopx').onclick=()=>{$('shop').style.display='none';renderShop();if(codesDirty&&!started)location.reload()};
 $('items').onclick=e=>{const c=e.target.closest('.it[data-id]');if(c)shopShow(c.dataset.id)};
 $('sbuy').onclick=()=>{const it=SHOP.find(x=>x.id==shopSel);if(!it||has(it.id)||SAVE.pts<it.p)return;SAVE.pts-=it.p;SAVE.own[it.id]=1;save();renderShop();if(ac)tone(700,1400,'triangle',.25,.25)};
-const redeem=()=>{const v=$('code').value.trim().toLowerCase(),msg=$('codemsg');if(hsh(v)==DDH){danielOn();msg.textContent='🎬 שלום דניאל! המשחק מחכה לך... 👹';vib([80,60,80]);if(ac)tone(300,900,'sawtooth',.3,.6);$('code').value='';setTimeout(()=>location.reload(),1600);return}if(VCODES.includes(v)){$('code').value='';$('shop').style.display='none';vwJoin(DROOM);return}if(v=='54321'){SHOP.forEach(it=>SAVE.own[it.id]=1);SKINS.forEach(k=>SAVE.skins[k.id]=1);SAVE.pts=Math.max(SAVE.pts,9999);SAVE.vip=1;save();renderShop();msg.textContent='✨ קוד הופעל! כל הפריטים וכל צבעי הפנס שלך + 9999 נקודות. נפתחו הקודים הסודיים למטה 👇';vib([80,60,80]);if(ac)tone(500,1500,'triangle',.3,.4);setTimeout(shopThumbs,100)}
+const redeem=()=>{const v=$('code').value.trim().toLowerCase(),msg=$('codemsg');if(hsh(v)==DDH){danielOn();msg.textContent='🎬 שלום דניאל! המשחק מחכה לך... 👹';vib([80,60,80]);if(ac)tone(300,900,'sawtooth',.3,.6);$('code').value='';setTimeout(()=>location.reload(),1600);return}if(VCODES.includes(v)){$('code').value='';$('shop').style.display='none';vwJoin(DROOM);return}if(v=='54321'){SHOP.forEach(it=>SAVE.own[it.id]=1);SKINS.forEach(k=>SAVE.skins[k.id]=1);SAVE.pts=Math.max(SAVE.pts,9999);SAVE.vip=1;SAVE.skin='pro';save();fl.color.set(skinC());if(typeof lens!='undefined')lens.color.set(skinC());proTag();renderShop();msg.textContent='💎 Pro הופעל! כל הפריטים וכל צבעי הפנס שלך + 9999 נקודות. נפתחו הקודים הסודיים למטה 👇';vib([80,60,80]);if(ac)tone(500,1500,'triangle',.3,.4);setTimeout(shopThumbs,100)}
  else if(CODES.some(k=>k.c==v)){if(!SAVE.vip){msg.textContent='🔒 הקוד הזה נעול. צריך קודם את הקוד הראשי';}else{toggleCode(v);if(ac)tone(700,1200,'triangle',.2,.25)}}
  else{msg.textContent='❌ קוד לא נכון';$('code').animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:250})}$('code').value=''};
 $('codeb').onclick=redeem;$('code').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')redeem()};
@@ -299,9 +299,10 @@ function creatorOn(n){n=String(n).replace(/[<>]/g,'').trim().slice(0,14);if(!n)r
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CODES=[{c:'1111',n:'🤡 מפלצות מצחיקות',d:'מפלצות קטנות עם צרחות מצחיקות'},{c:'9999',n:'🦖 מפלצות ענקיות',d:'המפלצות פי 1.6 יותר גדולות'},{c:'6666',n:'🌑 חושך מוחלט',d:'כל האורות כבויים והפנס חלש'},
  {c:'7777',n:'⚡ ריצה על',d:'רצים מהר ולא מתעייפים'},{c:'8888',n:'🏃 מפלצות מהירות',d:'מצב קשה במיוחד'},{c:'2222',n:'🔦 פנס ענק',d:'פנס חזק פי 2'},{c:'1234',n:'🕊️ בלי מפלצות',d:'רק לטייל ולחקור'},{c:'0000',n:'🗺️ בחירת קומה',d:'אפשר לבחור קומה בתפריט'}];
-const SKINS=[{id:'def',n:'רגיל',c:'#fff0d6',p:0},{id:'blue',n:'כחול קר',c:'#bfd8ff',p:40},{id:'red',n:'אדום',c:'#ff6a5a',p:40},{id:'green',n:'ירוק',c:'#9cff9c',p:40},{id:'purple',n:'סגול',c:'#d0a0ff',p:60},{id:'gold',n:'זהב',c:'#ffd36a',p:80},{id:'blood',n:'🩸 דם (ליוצרים)',c:'#ff3030',p:99999}];
+const SKINS=[{id:'def',n:'רגיל',c:'#fff0d6',p:0},{id:'blue',n:'כחול קר',c:'#bfd8ff',p:40},{id:'red',n:'אדום',c:'#ff6a5a',p:40},{id:'green',n:'ירוק',c:'#9cff9c',p:40},{id:'purple',n:'סגול',c:'#d0a0ff',p:60},{id:'gold',n:'זהב',c:'#ffd36a',p:80},{id:'blood',n:'🩸 דם (ליוצרים)',c:'#ff3030',p:99999},{id:'pro',n:'💎 יהלום Pro',c:'#9ff4ff',p:99999}];
 if(URLP.get('dd')&&hsh(URLP.get('dd').trim().toLowerCase())==DDH)danielOn();
 if(URLP.get('for')&&!SAVE.forDone){creatorOn(decodeURIComponent(URLP.get('for')));SAVE.forDone=URLP.get('for');save()}
+const proTag=()=>{$('pro').hidden=!SAVE.vip};proTag();
 const skinC=()=>(SKINS.find(k=>k.id==(SAVE.skin||'def'))||SKINS[0]).c;
 const ACH=[['first','🚪 בריחה ראשונה','ברחת מקומה אחת',20],['norun','🐢 בלי לרוץ','ברחת מקומה בלי לרוץ אף פעם',50],['fast','⏱️ מהיר כמו רוח','ברחת מקומה בפחות מ-3 דקות',60],
  ['hide5','🚪 אמן המחבואים','התחבאת בארון 5 פעמים',30],['flare','🔥 אש!','השתמשת בזיקוק',15],['bottle10','🍾 זורק מקצועי','זרקת 10 בקבוקים',30],['notes','📜 חוקר','קראת 6 פתקים',30],
@@ -316,7 +317,7 @@ if(SAVE.creator){$('crb').hidden=false;$('crb').textContent='🎬 גרסה מי�
 $('achb').onclick=()=>{renderAch();$('achp').style.display='flex'};$('achx').onclick=()=>$('achp').style.display='none';
 let codesDirty=false;
 function renderCodes(){$('codes').hidden=!SAVE.vip;if(!SAVE.vip)return;$('codel').innerHTML=CODES.map(k=>`<button class="chip${CD[k.c]?' on':''}" data-c="${k.c}" title="${k.d}">${k.n} · <b>${k.c}</b></button>`).join('')}
-function renderSkins(){$('skins').innerHTML=SKINS.map(k=>{const o=k.p==0||SAVE.skins[k.id];return `<button class="chip${(SAVE.skin||'def')==k.id?' on':''}" data-s="${k.id}"><i style="background:${k.c}"></i>${k.n}${o?'':' · ⭐ '+k.p}</button>`}).join('')}
+function renderSkins(){$('skins').innerHTML=SKINS.filter(k=>k.id!='pro'||SAVE.skins.pro).map(k=>{const o=k.p==0||SAVE.skins[k.id];return `<button class="chip${(SAVE.skin||'def')==k.id?' on':''}" data-s="${k.id}"><i style="background:${k.c}"></i>${k.n}${o?'':' · ⭐ '+k.p}</button>`}).join('')}
 $('codel').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;toggleCode(b.dataset.c)};
 function toggleCode(c){const k=CODES.find(x=>x.c==c);if(!k)return false;CD[c]=CD[c]?0:1;save();codesDirty=true;renderCodes();try{applyTorch();if(c=='1234'&&CD[c]){SJ.stop();MONS.forEach(M=>{M.active=false;M.g.visible=false});musVol('mus_tension',0,.3);musVol('mus_chase',0,.3);musVol('heart',0,.3)}}catch(err){}$('codemsg').textContent=(CD[c]?'✅ הופעל: ':'⛔ כובה: ')+k.n+(CD[c]?'':' (חלק מהשינוי רק מהמשחק הבא)');return true}
 $('skins').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=SKINS.find(x=>x.id==b.dataset.s);if(!(k.p==0||SAVE.skins[k.id])){if(SAVE.pts<k.p){$('codemsg').textContent='חסרות '+(k.p-SAVE.pts)+' נקודות';return}SAVE.pts-=k.p;SAVE.skins[k.id]=1}
@@ -433,12 +434,12 @@ const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',n
 
 reseed(1);
 // motes inside the beam (ride on the camera)
-const motes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:HQ?170:80},(_,i)=>{const h=k=>(Math.sin(i*k)*43758.5453%1+1)%1,z=.7+h(12.9898)**1.4*5,a=h(78.233)*6.283,q=Math.sqrt(h(39.425))*z*.4;return[Math.cos(a)*q,Math.sin(a)*q,-z]}).flat(),3)),
- new THREE.PointsMaterial({color:0xfff0d0,size:.006,transparent:true,opacity:.17,depthWrite:false,blending:THREE.AdditiveBlending}));cam.add(motes);
+const motes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:HQ?230:110},(_,i)=>{const h=k=>(Math.sin(i*k)*43758.5453%1+1)%1,z=.7+h(12.9898)**1.4*5,a=h(78.233)*6.283,q=Math.sqrt(h(39.425))*z*.4;return[Math.cos(a)*q,Math.sin(a)*q,-z]}).flat(),3)),
+ new THREE.PointsMaterial({color:0xfff0d0,size:.0068,transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));cam.add(motes);
 // the flashlight beam you can see in the air
 const beamM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{k:{value:0},col:{value:new THREE.Color(0xffedcf)}},
  vertexShader:'varying float h,f;void main(){h=uv.y;vec4 mv=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
- fragmentShader:'uniform float k;uniform vec3 col;varying float h,f;void main(){gl_FragColor=vec4(col,clamp(pow(max(f,1e-4),3.)*pow(max(h,1e-4),2.4)*.34*k,0.,.5));}'});
+ fragmentShader:'uniform float k;uniform vec3 col;varying float h,f;void main(){gl_FragColor=vec4(col,clamp(pow(max(f,1e-4),3.)*pow(max(h,1e-4),2.4)*.52*k,0.,.65));}'});
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.55,3.2,32,1,true),beamM);{const a=new THREE.Vector3(.19,-.27,-.8),b=new THREE.Vector3(.02,-.06,-4),d=a.clone().sub(b).normalize();beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);beam.position.copy(a).addScaledVector(d,-1.6)}cam.add(beam);beam.frustumCulled=false;beam.renderOrder=3;
 // ---------- items ----------
 const far=open.filter(([i,j])=>i+j>10&&!(i==EX[0]&&j==EX[1])&&!(i==MS[0]&&j==MS[1])).sort(()=>Math.random()-.5).slice(0,3);
@@ -1032,10 +1033,10 @@ const SJ=(()=>{const actors={},props=new THREE.Group();sc.add(props);let cur=nul
   for(const q of shards){q.vy-=7*dt;q.o.position.x+=q.vx*dt;q.o.position.y=Math.max(.02,q.o.position.y+q.vy*dt);q.o.position.z+=q.vz*dt;if(q.o.position.y>.03){q.o.rotation.x+=q.r*dt;q.o.rotation.z+=q.r*.7*dt}}
   if(c.t>=c.s.dur){yaw=Math.atan2(-c.fx,-c.fz)+c.yawAdd;pitch=0;stop()}}
  // each plays once per floor, never two in a row, with a long quiet gap between them
- function plan(){if(CALM())return;if(started&&!built&&el>4)build();if(cur||!built||el<next||tutHold||hiding||chase||over||mview>=0||MODE=='monster'||MODE=='prank')return;
+ function plan(){if(CALM())return;if(started&&!built&&el>4)build();if(cur||!built||el<(DF>2&&next==35?12:next)||tutHold||hiding||chase||over||mview>=0||MODE=='monster'||MODE=='prank')return;
   if(MONS.some(M=>M.active&&Math.hypot(M.g.position.x-P.x,M.g.position.z-P.z)<9)){next=el+6;return}
   const all=Object.keys(L).filter(k=>k!='lunge'&&k!='locker');let pool=all.filter(k=>!used.has(k));if(!pool.length){used.clear();pool=all.filter(k=>k!=last)}
-  for(const k of pool.sort(()=>Math.random()-.5))if(start(k)){used.add(k);last=k;next=el+55+Math.random()*30;return}next=el+4}
+  for(const k of pool.sort(()=>Math.random()-.5))if(start(k)){used.add(k);last=k;next=el+(DF>2?14+Math.random()*10:55+Math.random()*30);return}next=el+4}
  return{tick,plan,start,stop,get on(){return !!cur},get dark(){return !!cur&&cur.dark},get dbg(){return {over,mview,cur:cur&&cur.name,el,actors:Object.keys(actors)}},get name(){return cur&&cur.name},get probe(){if(!cur)return null;const a=cur.a,h=a.head?a.head.getWorldPosition(new THREE.Vector3()):null,q=h&&h.clone().project(cam);return{t:+cur.t.toFixed(2),vis:a.g.visible,cam:cam.position.toArray().map(v=>+v.toFixed(2)),rot:[cam.rotation.x,cam.rotation.y].map(v=>+v.toFixed(2)),head:h&&h.toArray().map(v=>+v.toFixed(2)),ndc:q&&q.toArray().map(v=>+v.toFixed(2))}},list:Object.keys(L)}})();
 
 // ---------- visual jumpscare director ----------
@@ -1067,7 +1068,7 @@ function txr(){if(!has('xray')||xr>0||xrCd>0||mview>=0||over)return;xr=5;xmat(tr
 function tnv(){if(!has('nv')||mview>=0||over)return;if(!nv&&bat<=0){m('אין סוללה',1200);return}nv=!nv;if(nv&&torch){torch=false;$('tb').classList.remove('act')}
  $('nb').classList.toggle('act',nv);$('c').classList.toggle('nv',nv);tone(nv?500:1800,nv?1800:500,'sine',.25,.2)}
 $('xb').onclick=txr;$('nb').onclick=tnv;
-const batMul=()=>(has('bat')?.5:1)*DFC().bat;
+const batMul=()=>(has('bat')?.5:1)*(SAVE.vip?.6:1)*DFC().bat;
 
 // ---------- gameplay: hiding, doors, bottles, flares, sneaking, notes, tapes ----------
 let hiding=null,hideYaw=0,torchWas=true,flareT=0,sneak=false,noiseR=0,lastD=99,prankT=-1,curAct=null,subT=null;
@@ -1307,7 +1308,7 @@ try{$('mpname').value=localStorage.getItem('esc_name')||''}catch(e){}
 $('mpb').onclick=()=>{show('mMain',0);show('mMp',1)};$('mpx').onclick=()=>{show('mMp',0);show('mMain',1)};
 $('mpbots').onclick=e=>{const b=e.target.closest('[data-b]');if(b){mpBots=+b.dataset.b;segSel($('mpbots'),mpBots,'b')}};$('mpfl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){mpFl=+b.dataset.f;segSel($('mpfl'),mpFl,'f')}};
 ['mpname','mpcode'].forEach(k=>$(k).onkeydown=e=>e.stopPropagation());
-const mpName=()=>{const n=$('mpname').value.trim().slice(0,14)||'שחקן';try{localStorage.setItem('esc_name',n)}catch(e){}return n};
+const mpName=()=>{const n=$('mpname').value.trim().slice(0,14)||'שחקן';try{localStorage.setItem('esc_name',n)}catch(e){}return SAVE.vip?'💎'+n:n};
 $('mpcreate').onclick=()=>{const code=String(mpFl)+String(Math.floor(Math.random()*9000)+1000);try{sessionStorage.setItem('esc_mp',JSON.stringify({role:'host',code,name:mpName(),bots:mpBots,voice:$('mpmic').checked}))}catch(e){}setMode('mp');location.href=location.pathname};
 $('mpjoin').onclick=()=>{const code=$('mpcode').value.replace(/\D/g,'');if(code.length!=5){$('mpmsg').textContent='קוד חדר הוא 5 ספרות';return}try{sessionStorage.setItem('esc_mp',JSON.stringify({role:'join',code,name:mpName(),voice:$('mpmic').checked}))}catch(e){}setMode('mp');location.href=location.pathname};
 $('lbstart').onclick=()=>{if(!MPH)return;mp.started=true;mp.game=MPC.game||'coop';const hum=[mp.myId||'host'].concat(Object.values(mp.players).filter(q=>!q.bot).map(q=>q.id));mp.role=mp.game=='coop'?null:hum[rnd(hum.length)];if(mp.game!='coop')MONS.forEach(M=>{M.active=false;M.g.visible=false});bcast({t:'start',mons:monList(),game:mp.game,role:mp.role,df:DF});m('רמת קושי: '+DFC().n,2500);startGame(false);gameStart()};
@@ -1599,7 +1600,7 @@ async function startGame(intro){if(started)return;$('go').disabled=true;$('go2')
  if(pureTouch){usedTouch=true;$('joy').style.display='block';hint(MODE=='prank'?'מקל שמאלי ללכת, גרור בצד ימין להסתכל':'מקל שמאלי ללכת, גרור בצד ימין להסתכל',5000)}else{lockMouse();hint(MODE=='prank'?'WASD ללכת · עכבר להסתכל':'WASD ללכת · עכבר להסתכל · E פעולה · Q שקט · G בקבוק · R זיקוק',6500)}
  const cd=$('card');cd.innerHTML=(MODE=='prank'?'🏥 סיור בבית החולים':LV.name)+(MODE=='prank'?'':'<small>מצא 3 מפתחות · הלילה רודף אחריך: '+(M1?M1.t.name:'משהו')+(LV.hunters>1?' ועוד אחת':'')+'</small>');cd.style.opacity=1;setTimeout(()=>cd.style.opacity=0,4200);
  if(MODE!='prank')setTimeout(()=>S('door',{pos:around(14,20),vol:1.2,ref:4}),2500)}
-{const dfUI=()=>document.querySelectorAll('.dfb').forEach(b=>b.classList.toggle('on',+b.dataset.d==DF));dfUI();document.querySelectorAll('.dfb').forEach(b=>b.onclick=()=>{if(started)return;DF=+b.dataset.d;try{localStorage.setItem('esc_diff',DF)}catch(e){}dfUI()});if(MODE=='prank'||MODE=='monster'||new URLSearchParams(location.search).has('room'))$('dfrow').hidden=true}
+{const dfUI=()=>document.querySelectorAll('.dfb').forEach(b=>b.classList.toggle('on',+b.dataset.d==DF));const dfAll=()=>{dfUI();$('dfwarn').hidden=DF!=3};dfAll();document.querySelectorAll('.dfb').forEach(b=>b.onclick=()=>{if(started)return;DF=+b.dataset.d;try{localStorage.setItem('esc_diff',DF)}catch(e){}dfAll()});if(MODE=='prank'||MODE=='monster'||new URLSearchParams(location.search).has('room'))$('dfrow').hidden=$('dfwarn').hidden=true}
 $('go').onclick=()=>{if(MODE=='story'&&LEVEL>1){setLevel(1);location.reload();return}startGame(MODE=='story')};$('cont').onclick=()=>startGame(false);$('go2').onclick=()=>startGame(false);
 // prank: three quick taps in the top-left corner fire the scare right away
 let ptaps=[];addEventListener('pointerdown',e=>{if(MODE!='prank'||!started||over)return;if(e.clientX<90&&e.clientY<90){const t=performance.now();ptaps=ptaps.filter(x=>t-x<1100);ptaps.push(t);if(ptaps.length>=3)prankT=0.01}});
@@ -1709,7 +1710,7 @@ function update(dt){if(CD['7777'])st=1;
  if(mview<0)yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.4*dt;let mx=(K.KeyD?1:0)-(K.KeyA?1:0)+jv.x,mz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+jv.y;if(mview>=0){mx=0;mz=0}const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
  if(hiding){mx=0;mz=0;yaw=hideYaw+Math.max(-.6,Math.min(.6,yaw-hideYaw))}
  if(blindT>0||SJ.on){mx=0;mz=0}const mv=(l>.05||blindT<=0&&0)&&!hiding&&!(blindT>0),sp=(K.ShiftLeft||K.ShiftRight||K.run)&&mv&&st>.03&&!sneak;noiseR=!mv?0:sp?14:sneak?1.6:6;if(sp){ranEver=true;runT+=dt;if(runT>45&&!runWarn){runWarn=1;hint('👂 נראה שהן למדו לשמוע את הריצה שלך...',3000)}}
- st=sp?Math.max(0,st-dt*(has('stam')?.15:.25)):Math.min(1,st+dt*(has('stam')?.16:.12));{const w0=Math.round(st*200);if(w0!=window._stw){window._stw=w0;$('stam').firstChild.style.width=w0/2+'%'}}
+ st=sp?Math.max(0,st-dt*(has('stam')?.15:.25)*(SAVE.vip?.65:1)):Math.min(1,st+dt*(has('stam')?.16:.12));{const w0=Math.round(st*200);if(w0!=window._stw){window._stw=w0;$('stam').firstChild.style.width=w0/2+'%'}}
  const v=(hiding?0:sp?(has('stam')?6.1:5.4):sneak?1.5:2.9)*dt*(CD['7777']?2.2:1)*(injured?.72:1)*(MODE=='monster'?1.25:1),s=Math.sin(yaw),c=Math.cos(yaw),dx=(mx*c+mz*s)*v,dz=(-mx*s+mz*c)*v,R=.35;
  const hit=(x,z)=>wall(x-R,z-R)||wall(x+R,z-R)||wall(x-R,z+R)||wall(x+R,z+R)||obst.some(o=>x>o.x0-.22&&x<o.x1+.22&&z>o.z0-.22&&z<o.z1+.22)||doorBlocks(x,z)||mwBlocks(x,z);
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;
@@ -1730,11 +1731,11 @@ function update(dt){if(CD['7777'])st=1;
  if((lit||nv)&&mview<0){bat=Math.max(0,bat-dt*(nv?.006:.011)*batMul());if(bat<=0){tone(200,60,'sine',.4,.4);m('הסוללה מתה. החושך שלם.');if(nv)tnv()}}
  if(xr>0){xr-=dt;if(xr<=0){xr=0;xrCd=25;xmat(false)}}else if(xrCd>0)xrCd=Math.max(0,xrCd-dt);FX.uniforms.xr.value=xr>0?.62:0;
  if(has('xray'))$('xb').querySelector('b').textContent=xr>0?'פעיל':xrCd>0?Math.ceil(xrCd)+' שנ׳':'רנטגן';$('xb').classList.toggle('act',xr>0);
- const lf=(bat<.2&&Math.random()<.1?.1:1)*(nearD<9&&Math.random()<(9-nearD)*.012?.08:1)*(fkT>0?(Math.sin(fkT*40)>0?1:.03):1);fl.intensity=lit&&blk<=0&&mview<0?FLI*fk*lf*(.7+bat*.3)*nearDim(dt)*(SJ.dark?0:SJ.on?.18:1):0;
+ const lf=(bat<.2&&Math.random()<.1?.1:1)*(nearD<9&&Math.random()<(9-nearD)*.012?.08:1)*(fkT>0?(Math.sin(fkT*40)>0?1:.03):1)*(nearD<6&&Math.sin(el*23)+Math.sin(el*37)>1.25?.18:1);fl.intensity=lit&&blk<=0&&mview<0?FLI*fk*lf*(.7+bat*.3)*nearDim(dt)*(SJ.dark?0:SJ.on?.18:1):0;
  tubes.forEach(t=>{t.t-=dt;let on=!t.dead&&blk<=0;if(on&&Math.random()<(d<10?.12:.03))on=false;const k=on?t.base*(.85+Math.random()*.15):0;t.l.intensity=k;t.m.material.emissiveIntensity=on?2:0});
  camFlick=Math.max(0,camFlick-dt);
  if(mview>=0){pl.color.set(0x66ff88);pl.intensity=camFlick>0&&Math.random()<.5?0:6;pl.distance=20;sc.fog.density=.06;FX.uniforms.grain.value=.22;hemi.intensity=.3}
- else{pl.color.set(0x553838);pl.intensity=blk>0?0:1.2;pl.distance=7;sc.fog.density=MODE=='monster'?.05:nv?.045:LV.fog*.64*(CD['6666']?1.7:1)*(MIDNIGHT?1.15:1);hemi.intensity=nv&&blk<=0?3.6:blk>0?.3:1.9;FX.uniforms.grain.value=(nv?.2:.048)+red*.08}
+ else{pl.color.set(0x553838);pl.intensity=blk>0?0:1.2;pl.distance=7;sc.fog.density=MODE=='monster'?.05:nv?.045:LV.fog*.64*(CD['6666']?1.7:1)*(MIDNIGHT?1.15:1)*(DF>2&&!nv?1.35:1);hemi.intensity=nv&&blk<=0?3.6:blk>0?.3:DF>2?1.3:1.9;FX.uniforms.grain.value=(nv?.2:.048)+red*.08}
  $('bat').firstChild.style.width=bat*100+'%';
  ghostTick(dt);animTick(dt);if(MODE=='monster')monsterMode(dt);
  doors.forEach(dd=>{if(dd.userData.bang>0){dd.userData.bang-=dt;dd.children[0].position.z=Math.random()<.5?.05:0;dd.children[0].rotation.y=(Math.random()-.5)*.06}else dd.children[0].position.z=0});
@@ -1748,7 +1749,7 @@ function update(dt){if(CD['7777'])st=1;
  for(let i=shards.length-1;i>=0;i--){const q=shards[i];q.t+=dt;q.vy-=9.8*dt;q.o.position.x+=q.vx*dt;q.o.position.y=Math.max(.003,q.o.position.y+q.vy*dt);q.o.position.z+=q.vz*dt;if(q.o.position.y<=.003){q.vx*=.8;q.vz*=.8}if(q.t>6){sc.remove(q.o);shards.splice(i,1)}}
  RD.forEach(D=>{const tg=D.closed?0:1.45;D.ang+=(tg-D.ang)*Math.min(1,dt*7);D.sh=Math.max(0,D.sh-dt);D.pans.forEach((hg,k)=>{hg.rotation.y=(k?-1:1)*D.ang+(D.sh>0?(Math.random()-.5)*.05:0)})});
  // ---- context action (E) ----
- curAct=null;if(!over&&mview<0){let bd=9;for(const I of INTER){const lb=I.label();if(!lb)continue;const q=Math.hypot(P.x-I.x,P.z-I.z);if(q<I.r&&q<bd){bd=q;curAct={act:I.act,lb}}}}
+ curAct=null;if(!over&&mview<0&&hiding)curAct={act:unhide,lb:'צא מהארון'};else if(!over&&mview<0){let bd=9;for(const I of INTER){const lb=I.label();if(!lb)continue;const q=Math.hypot(P.x-I.x,P.z-I.z);if(q<I.r&&q<bd){bd=q;curAct={act:I.act,lb}}}}
  const ab=$('actb');if(curAct){ab.hidden=false;ab.querySelector('b').textContent=curAct.lb}else ab.hidden=true;
  // ---- pickups ----
  pickups.forEach((p,i)=>{if(p.done||!p.h.visible)return;if(p.type=='band'&&Math.hypot(P.x-p.h.position.x,P.z-p.h.position.z)<1){p.done=1;p.h.visible=false;if(injured){injured=false;hint('🩹 חבשת את הפצע. אתה כבר לא מדמם',2500);tone(600,900,'sine',.2,.3)}else{lives++;hint('🩹 מצאת תחבושת: חיים נוספים',2200)}return}if(p.h.userData.glint)p.h.userData.glint.material.opacity=.15+.5*Math.max(0,Math.sin(el*2+i*1.7));
@@ -1777,7 +1778,7 @@ function update(dt){if(CD['7777'])st=1;
  if(behind){behind.t-=dt;cam.getWorldDirection(_f);const bx=behind.x-P.x,bz=behind.z-P.z,bl=Math.hypot(bx,bz);
   if(bl>.1&&(_f.x*bx+_f.z*bz)/bl>.85){showGhost(P.x,P.z,yaw,1.4,.35);scare(false,false);behind=null}else if(behind.t<=0)behind=null}
  // ---- ambient horror director ----
- fkT=Math.max(0,fkT-dt);evT-=dt;if(evT<=0&&mview<0&&MODE!='prank'&&MODE!='monster'&&canScare(12)){evT=rr(12,22);lastScare=el;const e=rnd(19);if(e>=15){S(e==15?'skitter':e==16?'scalpel':e==17?'earwhisper':'slam',{pos:e==17?around(1,2):around(4,10),vol:e==18?1.3:1.1,ref:e==17?.8:3})}else{
+ fkT=Math.max(0,fkT-dt);if(DF>2&&fkT<=0&&torch&&el>15&&Math.random()<dt/13){fkT=rr(.7,1.5);S(Math.random()<.5?'earwhisper':'breath',{vol:1.2})}evT-=dt;if(evT<=0&&mview<0&&MODE!='prank'&&MODE!='monster'&&canScare(DF>2?5:12)){evT=DF>2?rr(4,8):rr(12,22);lastScare=el;const e=rnd(19);if(e>=15){S(e==15?'skitter':e==16?'scalpel':e==17?'earwhisper':'slam',{pos:e==17?around(1,2):around(4,10),vol:e==18?1.3:1.1,ref:e==17?.8:3})}else{
   if(e==0)S('whisper',{pos:around(1,3),vol:1});
   else if(e==1)S(['scream_w1','scream_w2'],{pos:around(14,24),vol:1.4,ref:6});
   else if(e==2)S(['scream_m1','scream_m2'],{pos:around(12,22),vol:1.3,ref:6});
