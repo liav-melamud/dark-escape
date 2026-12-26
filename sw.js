@@ -1,4 +1,4 @@
-const C='dark-escape-v30',A='dark-escape-assets-1';
+const C='dark-escape-v31',A='dark-escape-assets-1';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const a=await caches.open(A);for(const k of await caches.keys()){if(k==C||k==A)continue;try{const o=await caches.open(k);for(const q of await o.keys())if(!/\.html$|\/$|\.js(on)?$/.test(new URL(q.url).pathname)){const res=await o.match(q);if(res)await a.put(q,res)}}catch(x){}await caches.delete(k)}await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);
