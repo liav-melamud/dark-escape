@@ -1,0 +1,116 @@
+// Live hub for the game: who is playing now, admin commands, events, counters and save accounts.
+// It never receives camera, microphone, email or location. IP addresses are used only in memory, for rate limits.
+import { DurableObject } from 'cloudflare:workers';
+const J = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', ...h } });
+const enc = new TextEncoder();
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ (b.charCodeAt(i) || 0); return d === 0 };
+const clean = (s, n) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N}\p{Extended_Pictographic} .,!?:'"()_\-\u200d\ufe0f\n]/gu, '').trim().slice(0, n);
+const int = (v, a, b) => Math.min(b, Math.max(a, Math.floor(+v) || 0));
+const CMDS = new Set(('flick drunk revers fog red heavy steal tiny tall spin disco gray upside parade peek tele take fakewin storm dog gurney crowd roar dark alarm send ghost scare quake mirror giant mini fast drain call whisper knock laugh pet doors wake ' +
+  'bat life heal bottle flare gren stam calm freeze invis hint key light slow safe pts gift gate msg speak').split(' '));
+const EVK = new Set(['start', 'catch', 'end', 'floor', 'min', 'dev', 'lang', 'gift']);
+const day = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url), o = req.headers.get('origin') || '', ok = env.ORIGINS.split(',').includes(o);
+    const cors = ok ? { 'access-control-allow-origin': o, 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } : {};
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (u.pathname === '/') return new Response('dark-escape hub ok' + ((env.ADMIN_KEY || '').length < 12 ? ' (ADMIN_KEY missing or too short)' : ''));
+    if (!ok) return J({ e: 'origin' }, 403);
+    if (!/^\/(play|admin|acc\/(new|in|save|del))$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
+    const r = await env.HUB.get(env.HUB.idFromName('main')).fetch(req);
+    if (r.status === 101) return r;
+    const h = new Headers(r.headers); for (const k in cors) h.set(k, cors[k]);
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+};
+
+export class Hub extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.sql = ctx.storage.sql; this.P = new Map(); this.A = new Set(); this.lim = new Map(); this.buf = new Map(); this.block = new Map(); this.n = 0; this.peak = 0;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS s(d TEXT,k TEXT,v TEXT,n INTEGER,PRIMARY KEY(d,k,v));CREATE TABLE IF NOT EXISTS u(name TEXT PRIMARY KEY,salt TEXT,h TEXT,data TEXT,upd INTEGER);CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE IF NOT EXISTS log(t INTEGER,x TEXT)');
+    this.ev = JSON.parse(this.get('ev') || 'null'); this.peakAll = +(this.get('peak') || 0);
+    setInterval(() => this.beat(), 2000);
+  }
+  get(k) { return this.sql.exec('SELECT v FROM kv WHERE k=?', k).toArray()[0]?.v }
+  put(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv VALUES(?,?)', k, String(v)) }
+  // n tries in ms for one key
+  rate(k, n, ms) { const t = Date.now(), q = this.lim.get(k); if (!q || t > q.t) { if (this.lim.size > 5000) for (const [a, b] of this.lim) if (t > b.t) this.lim.delete(a); this.lim.set(k, { t: t + ms, n: 1 }); return true } return ++q.n <= n }
+  count(k, v, n = 1) { const q = k + '|' + v; if (this.buf.size < 400 || this.buf.has(q)) this.buf.set(q, (this.buf.get(q) || 0) + n) }
+  flush() { if (!this.buf.size) return; const d = day(); for (const [q, n] of this.buf) { const i = q.indexOf('|'); this.sql.exec('INSERT INTO s VALUES(?,?,?,?) ON CONFLICT(d,k,v) DO UPDATE SET n=n+excluded.n', d, q.slice(0, i), q.slice(i + 1), n) } this.buf.clear() }
+  log(x) { this.sql.exec('INSERT INTO log VALUES(?,?)', Date.now(), x); this.sql.exec('DELETE FROM log WHERE t<?', Date.now() - 14 * 864e5) }
+  tell(ws, o) { try { ws.send(typeof o === 'string' ? o : JSON.stringify(o)) } catch { } }
+  evNow() { return this.ev && this.ev.until > Date.now() ? { t: 'ev', mult: this.ev.mult, txt: this.ev.txt, left: this.ev.until - Date.now() } : { t: 'ev', mult: 1, txt: '', left: 0 } }
+  beat() {
+    const t = Date.now(); this.bt = (this.bt || 0) + 1; if (this.bt % 15 === 0) this.flush();
+    for (const [ws, p] of this.P) if (t - p.seen > 60000) { this.P.delete(ws); try { ws.close(4000, 'idle') } catch { } }
+    if (this.A.size) { const s = JSON.stringify({ t: 'list', p: [...this.P.values()].map(p => ({ id: p.id, nick: p.nick, since: Math.round((t - p.since) / 1000), ...p.st })), ev: this.evNow(), peak: this.peak, peakAll: this.peakAll }); for (const a of this.A) this.tell(a, s) }
+  }
+  async fetch(req) {
+    const u = new URL(req.url), ip = req.headers.get('cf-connecting-ip') || 'local';
+    if (u.pathname.startsWith('/acc/')) return this.acc(u.pathname.slice(5), req, ip);
+    if (req.headers.get('upgrade') !== 'websocket') return J({ e: 'ws' }, 426);
+    if (!this.rate('ws' + ip, 40, 60000)) return J({ e: 'rate' }, 429);
+    if (u.pathname === '/play' && (this.block.get(ip) || 0) > Date.now()) return J({ e: 'blocked' }, 403);
+    const [c, ws] = Object.values(new WebSocketPair()); ws.accept();
+    u.pathname === '/admin' ? this.admin(ws, ip) : this.play(ws, ip); return new Response(null, { status: 101, webSocket: c });
+  }
+  play(ws, ip) {
+    if ([...this.P.values()].filter(p => p.ip === ip).length >= 12) { ws.close(4008, 'many'); return }
+    const p = { id: 'p' + (++this.n).toString(36), ip, nick: '👻', since: Date.now(), seen: Date.now(), st: {}, watch: new Set(), tok: 20, tt: Date.now() }; this.P.set(ws, p);
+    this.peak = Math.max(this.peak, this.P.size); if (this.P.size > this.peakAll) { this.peakAll = this.P.size; this.put('peak', this.peakAll) }
+    this.tell(ws, this.evNow()); this.count('visit', 'all');
+    const gone = () => this.P.delete(ws); ws.addEventListener('close', gone); ws.addEventListener('error', gone);
+    ws.addEventListener('message', e => {
+      const t = Date.now(); p.tok = Math.min(20, p.tok + (t - p.tt) / 250); p.tt = t; if (--p.tok < 0 || typeof e.data !== 'string' || e.data.length > 9000) return;
+      let m; try { m = JSON.parse(e.data) } catch { return } if (!m || typeof m !== 'object') return; p.seen = t;
+      if (m.t === 'st') {
+        if (m.nick != null) p.nick = clean(m.nick, 14).replace(/\n/g, ' ') || '👻';
+        p.st = { mode: clean(m.mode, 12), lv: int(m.lv, 0, 999), df: int(m.df, 0, 3), s: ['menu', 'play', 'over'].includes(m.s) ? m.s : 'menu', el: int(m.el, 0, 99999), keys: int(m.keys, 0, 4), fear: int(m.fear, 0, 100), bat: int(m.bat, 0, 100), lang: m.lang === 'en' ? 'en' : 'he', dev: m.dev ? 1 : 0, room: /^[A-Za-z0-9]{3,8}$/.test(m.room || '') ? m.room : '' };
+      } else if (m.t === 'ev') { const v = clean(m.v, 24).replace(/[\n|]/g, ' '); if (EVK.has(m.k) && v) this.count(m.k, v) }
+      else if (m.t === 'pos') { for (const a of p.watch) this.A.has(a) ? this.tell(a, { t: 'pos', id: p.id, d: m.d }) : p.watch.delete(a); if (!p.watch.size) this.tell(ws, { t: 'watch', on: 0 }) }
+      else if (m.t === 'ack') for (const a of this.A) this.tell(a, { t: 'ack', id: p.id, nick: p.nick, c: clean(m.c, 12), ok: m.ok ? 1 : 0 });
+    });
+  }
+  admin(ws, ip) {
+    let ok = false; const w = setTimeout(() => { if (!ok) ws.close(4001, 'key') }, 10000);
+    const gone = () => { clearTimeout(w); this.A.delete(ws); for (const p of this.P.values()) p.watch.delete(ws) }; ws.addEventListener('close', gone); ws.addEventListener('error', gone);
+    ws.addEventListener('message', async e => {
+      let m; try { m = JSON.parse(e.data) } catch { return } if (!m || String(e.data).length > 2000) return;
+      if (!ok) {
+        const K = this.env.ADMIN_KEY || ''; if (!this.rate('key' + ip, 6, 600000)) { this.tell(ws, { t: 'no', w: 'rate' }); ws.close(4003, 'rate'); return }
+        if (m.t !== 'key' || K.length < 12 || !same(await sha('k' + m.k), await sha('k' + K))) { this.tell(ws, { t: 'no', w: K.length < 12 ? 'setup' : 'key' }); ws.close(4003, 'key'); return }
+        ok = true; this.lim.delete('key' + ip); this.A.add(ws); this.tell(ws, { t: 'ok' }); this.beat(); return
+      }
+      const to = [...this.P].filter(([, p]) => m.to === 'all' || p.id === m.to || (typeof m.to === 'string' && m.to.startsWith('room:') && p.st.room === m.to.slice(5)));
+      const who = () => m.to === 'all' ? 'כולם' : to.map(q => q[1].nick).join(', ').slice(0, 60);
+      if (m.t === 'cmd' && CMDS.has(m.c)) { const a = clean(m.a, 140); to.forEach(([s]) => this.tell(s, { t: 'cmd', c: m.c, a })); this.log(m.c + (a ? ' "' + a + '"' : '') + ' → ' + who()); this.tell(ws, { t: 'sent', c: m.c, n: to.length }) }
+      else if (m.t === 'ev') { const mult = int(m.mult, 1, 5), min = int(m.min, 1, 720); this.ev = { mult, txt: clean(m.txt, 80), until: Date.now() + min * 60000 }; this.put('ev', JSON.stringify(this.ev)); for (const s of this.P.keys()) this.tell(s, this.evNow()); this.log('אירוע ×' + mult + ' ל-' + min + ' דק׳'); this.beat() }
+      else if (m.t === 'evoff') { this.ev = null; this.put('ev', 'null'); for (const s of this.P.keys()) this.tell(s, this.evNow()); this.log('האירוע נעצר'); this.beat() }
+      else if (m.t === 'kick' && m.to !== 'all') { to.forEach(([s, p]) => { this.block.set(p.ip, Date.now() + 3600e3); this.tell(s, { t: 'kick' }); this.P.delete(s); setTimeout(() => { try { s.close(4009, 'kick') } catch { } }, 300) }); this.log('הוצא → ' + who()); this.beat() }
+      else if (m.t === 'nick') { to.forEach(([s, p]) => { p.nick = '👻 ' + p.id; this.tell(s, { t: 'nick' }) }); this.beat() }
+      else if (m.t === 'watch') { for (const [s, p] of this.P) { if (p.watch.delete(ws) && !p.watch.size) this.tell(s, { t: 'watch', on: 0 }) } if (m.on) to.slice(0, 1).forEach(([s, p]) => { p.watch.add(ws); this.tell(s, { t: 'watch', on: 1 }) }) }
+      else if (m.t === 'stats') {
+        this.flush(); const d = int(m.days, 1, 365), from = new Date(Date.now() - (d - 1) * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
+        this.tell(ws, { t: 'stats', days: d, tot: this.sql.exec('SELECT k,v,SUM(n) n FROM s WHERE d>=? GROUP BY k,v ORDER BY n DESC LIMIT 300', from).toArray(), by: this.sql.exec("SELECT d,k,SUM(n) n FROM s WHERE d>=? AND k IN('visit','start','min') GROUP BY d,k ORDER BY d", from).toArray(), acc: this.sql.exec('SELECT COUNT(*) n FROM u').one().n, log: this.sql.exec('SELECT t,x FROM log ORDER BY t DESC LIMIT 40').toArray() })
+      }
+    });
+  }
+  // name + a key the player's device made from the password. The password itself never arrives here.
+  async acc(op, req, ip) {
+    if (req.method !== 'POST') return J({ e: 'post' }, 405); const tx = await req.text(); if (tx.length > 70000) return J({ e: 'big' }, 413);
+    let m; try { m = JSON.parse(tx) } catch { return J({ e: 'json' }, 400) } const name = String(m.name || '').normalize('NFC').trim().toLowerCase();
+    if (!/^[\p{L}\p{N}_-]{3,14}$/u.test(name) || !/^[0-9a-f]{64}$/.test(m.key || '')) return J({ e: 'bad' }, 400);
+    const data = m.data == null ? null : JSON.stringify(m.data); if (data && data.length > 50000) return J({ e: 'big' }, 413);
+    const row = this.sql.exec('SELECT * FROM u WHERE name=?', name).toArray()[0];
+    if (op === 'new') { if (!this.rate('new' + ip, 5, 3600e3)) return J({ e: 'rate' }, 429); if (row) return J({ e: 'taken' }, 409); const salt = crypto.randomUUID(); const h = await sha(salt + m.key); if (this.sql.exec('SELECT 1 FROM u WHERE name=?', name).toArray().length) return J({ e: 'taken' }, 409); this.sql.exec('INSERT INTO u VALUES(?,?,?,?,?)', name, salt, h, data || '{}', Date.now()); return J({ ok: 1 }) }
+    if (!this.rate('try' + ip + name, 60, 600000) || (this.lim.get('bad' + name)?.n || 0) >= 10 && this.lim.get('bad' + name).t > Date.now()) return J({ e: 'rate' }, 429);
+    if (!row || !same(await sha((row?.salt || 'x') + m.key), row?.h || '')) { this.rate('bad' + name, 10, 600000); return J({ e: 'login' }, 401) }
+    if (op === 'in') return J({ ok: 1, data: JSON.parse(row.data), upd: row.upd });
+    if (op === 'save' && data) { this.sql.exec('UPDATE u SET data=?,upd=? WHERE name=?', data, Date.now(), name); return J({ ok: 1 }) }
+    if (op === 'del') { this.sql.exec('DELETE FROM u WHERE name=?', name); return J({ ok: 1 }) }
+    return J({ e: 'op' }, 400);
+  }
+}
