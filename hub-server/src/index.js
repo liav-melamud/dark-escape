@@ -19,7 +19,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (u.pathname === '/') return new Response('dark-escape hub ok' + ((env.ADMIN_KEY || '').length < 12 ? ' (ADMIN_KEY missing or too short)' : ''));
     if (!ok) return J({ e: 'origin' }, 403);
-    if (!/^\/(play|admin|acc\/(new|in|save|del))$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
+    if (!/^\/(play|admin|acc\/(new|in|save|del)|d\/[a-z0-9]{10})$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
     const r = await env.HUB.get(env.HUB.idFromName('main')).fetch(req);
     if (r.status === 101) return r;
     const h = new Headers(r.headers); for (const k in cors) h.set(k, cors[k]);
@@ -29,7 +29,7 @@ export default {
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.P = new Map(); this.A = new Set(); this.lim = new Map(); this.buf = new Map(); this.block = new Map(); this.n = 0; this.peak = 0;
+    super(ctx, env); this.sql = ctx.storage.sql; this.P = new Map(); this.A = new Set(); this.lim = new Map(); this.buf = new Map(); this.block = new Map(); this.D = new Map(); this.n = 0; this.peak = 0;
     this.sql.exec('CREATE TABLE IF NOT EXISTS s(d TEXT,k TEXT,v TEXT,n INTEGER,PRIMARY KEY(d,k,v));CREATE TABLE IF NOT EXISTS u(name TEXT PRIMARY KEY,salt TEXT,h TEXT,data TEXT,upd INTEGER);CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE IF NOT EXISTS log(t INTEGER,x TEXT)');
     this.ev = JSON.parse(this.get('ev') || 'null'); this.peakAll = +(this.get('peak') || 0);
     setInterval(() => this.beat(), 2000);
@@ -55,7 +55,23 @@ export class Hub extends DurableObject {
     if (!this.rate('ws' + ip, 40, 60000)) return J({ e: 'rate' }, 429);
     if (u.pathname === '/play' && (this.block.get(ip) || 0) > Date.now()) return J({ e: 'blocked' }, 403);
     const [c, ws] = Object.values(new WebSocketPair()); ws.accept();
-    u.pathname === '/admin' ? this.admin(ws, ip) : this.play(ws, ip); return new Response(null, { status: 101, webSocket: c });
+    if (u.pathname.startsWith('/d/')) this.demo(ws, u.pathname.slice(3), u.searchParams.get('h') === '1'); else u.pathname === '/admin' ? this.admin(ws, ip) : this.play(ws, ip); return new Response(null, { status: 101, webSocket: c });
+  }
+  // five minute demo: passes messages between one admin page and the players who opened its link. Touches nobody else.
+  demo(ws, code, host) {
+    let r = this.D.get(code);
+    if (host) {
+      if (r || this.D.size >= 40) { ws.close(4010, 'busy'); return }
+      r = { h: ws, g: new Map(), n: 0 }; this.D.set(code, r);
+      const end = () => { clearTimeout(r.t); if (this.D.get(code) === r) this.D.delete(code); for (const s of [r.h, ...r.g.values()]) try { s.close(4011, 'end') } catch { } };
+      r.t = setTimeout(end, 305000); ws.addEventListener('close', end); ws.addEventListener('error', end);
+      ws.addEventListener('message', e => { if (typeof e.data !== 'string' || e.data.length > 3000) return; let m; try { m = JSON.parse(e.data) } catch { return } const s = r.g.get(m?.g); if (!s) return; if (m.x) try { s.close(4009, 'kick') } catch { } else if (typeof m.m === 'string') this.tell(s, m.m) });
+      this.tell(ws, { ok: 1 }); return
+    }
+    if (!r || r.g.size >= 4) { ws.close(4012, 'none'); return }
+    const id = ++r.n; let tok = 20, tt = Date.now(); r.g.set(id, ws); this.tell(r.h, { j: id });
+    const gone = () => { if (r.g.delete(id)) this.tell(r.h, { l: id }) }; ws.addEventListener('close', gone); ws.addEventListener('error', gone);
+    ws.addEventListener('message', e => { const t = Date.now(); tok = Math.min(20, tok + (t - tt) / 250); tt = t; if (--tok < 0 || typeof e.data !== 'string' || e.data.length > 9000) return; this.tell(r.h, { g: id, m: e.data }) });
   }
   play(ws, ip) {
     if ([...this.P.values()].filter(p => p.ip === ip).length >= 12) { ws.close(4008, 'many'); return }
