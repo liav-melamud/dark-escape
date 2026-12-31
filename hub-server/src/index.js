@@ -19,7 +19,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (u.pathname === '/') return new Response('dark-escape hub ok' + ((env.ADMIN_KEY || '').length < 12 ? ' (ADMIN_KEY missing or too short)' : ''));
     if (!ok) return J({ e: 'origin' }, 403);
-    if (!/^\/(play|admin|acc\/(new|in|save|del)|d\/[a-z0-9]{10})$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
+    if (!/^\/(play|admin|acc\/(new|in|save|del)|d\/[a-z0-9]{10}|r\/\d{5})$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
     const r = await env.HUB.get(env.HUB.idFromName('main')).fetch(req);
     if (r.status === 101) return r;
     const h = new Headers(r.headers); for (const k in cors) h.set(k, cors[k]);
@@ -29,9 +29,9 @@ export default {
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.P = new Map(); this.A = new Set(); this.lim = new Map(); this.buf = new Map(); this.block = new Map(); this.D = new Map(); this.n = 0; this.peak = 0;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS s(d TEXT,k TEXT,v TEXT,n INTEGER,PRIMARY KEY(d,k,v));CREATE TABLE IF NOT EXISTS u(name TEXT PRIMARY KEY,salt TEXT,h TEXT,data TEXT,upd INTEGER);CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE IF NOT EXISTS log(t INTEGER,x TEXT)');
-    this.ev = JSON.parse(this.get('ev') || 'null'); this.peakAll = +(this.get('peak') || 0);
+    super(ctx, env); this.sql = ctx.storage.sql; this.P = new Map(); this.A = new Set(); this.lim = new Map(); this.buf = new Map(); this.block = new Map(); this.D = new Map(); this.R = new Map(); this.F = new Map(); this.n = 0; this.peak = 0;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS s(d TEXT,k TEXT,v TEXT,n INTEGER,PRIMARY KEY(d,k,v));CREATE TABLE IF NOT EXISTS u(name TEXT PRIMARY KEY,salt TEXT,h TEXT,data TEXT,upd INTEGER);CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT);CREATE TABLE IF NOT EXISTS log(t INTEGER,x TEXT);CREATE TABLE IF NOT EXISTS fq(a TEXT,b TEXT,n TEXT,t INTEGER,PRIMARY KEY(a,b))');
+    this.ev = JSON.parse(this.get('ev') || 'null'); this.peakAll = +(this.get('peak') || 0); this.lobOn = this.get('lobby') === '1';
     setInterval(() => this.beat(), 2000);
   }
   get(k) { return this.sql.exec('SELECT v FROM kv WHERE k=?', k).toArray()[0]?.v }
@@ -45,17 +45,17 @@ export class Hub extends DurableObject {
   evNow() { return this.ev && this.ev.until > Date.now() ? { t: 'ev', mult: this.ev.mult, txt: this.ev.txt, left: this.ev.until - Date.now() } : { t: 'ev', mult: 1, txt: '', left: 0 } }
   beat() {
     const t = Date.now(); this.bt = (this.bt || 0) + 1; if (this.bt % 15 === 0) this.flush();
-    for (const [ws, p] of this.P) if (t - p.seen > 60000) { this.P.delete(ws); try { ws.close(4000, 'idle') } catch { } }
-    if (this.A.size) { const s = JSON.stringify({ t: 'list', p: [...this.P.values()].map(p => ({ id: p.id, nick: p.nick, since: Math.round((t - p.since) / 1000), ...p.st })), ev: this.evNow(), peak: this.peak, peakAll: this.peakAll }); for (const a of this.A) this.tell(a, s) }
+    for (const [ws, p] of this.P) if (t - p.seen > 60000) { const L = this.mates(p); this.P.delete(ws); if (this.F.get(p.pub) === p) this.F.delete(p.pub); L.forEach(q => this.sendMates(q)); try { ws.close(4000, 'idle') } catch { } }
+    if (this.A.size) { const s = JSON.stringify({ t: 'list', p: [...this.P.values()].map(p => ({ id: p.id, nick: p.nick, since: Math.round((t - p.since) / 1000), ...p.st })), ev: this.evNow(), peak: this.peak, peakAll: this.peakAll, lob: this.lobOn ? 1 : 0 }); for (const a of this.A) this.tell(a, s) }
   }
   async fetch(req) {
     const u = new URL(req.url), ip = req.headers.get('cf-connecting-ip') || 'local';
     if (u.pathname.startsWith('/acc/')) return this.acc(u.pathname.slice(5), req, ip);
     if (req.headers.get('upgrade') !== 'websocket') return J({ e: 'ws' }, 426);
     if (!this.rate('ws' + ip, 40, 60000)) return J({ e: 'rate' }, 429);
-    if (u.pathname === '/play' && (this.block.get(ip) || 0) > Date.now()) return J({ e: 'blocked' }, 403);
+    if (/^\/(play|r\/)/.test(u.pathname) && (this.block.get(ip) || 0) > Date.now()) return J({ e: 'blocked' }, 403);
     const [c, ws] = Object.values(new WebSocketPair()); ws.accept();
-    if (u.pathname.startsWith('/d/')) this.demo(ws, u.pathname.slice(3), u.searchParams.get('h') === '1'); else u.pathname === '/admin' ? this.admin(ws, ip) : this.play(ws, ip); return new Response(null, { status: 101, webSocket: c });
+    if (u.pathname.startsWith('/d/')) this.demo(ws, u.pathname.slice(3), u.searchParams.get('h') === '1'); else if (u.pathname.startsWith('/r/')) this.room(ws, u.pathname.slice(3), u.searchParams.get('h') === '1'); else u.pathname === '/admin' ? this.admin(ws, ip) : this.play(ws, ip); return new Response(null, { status: 101, webSocket: c });
   }
   // five minute demo: passes messages between one admin page and the players who opened its link. Touches nobody else.
   demo(ws, code, host) {
@@ -73,20 +73,59 @@ export class Hub extends DurableObject {
     const gone = () => { if (r.g.delete(id)) this.tell(r.h, { l: id }) }; ws.addEventListener('close', gone); ws.addEventListener('error', gone);
     ws.addEventListener('message', e => { const t = Date.now(); tok = Math.min(20, tok + (t - tt) / 250); tt = t; if (--tok < 0 || typeof e.data !== 'string' || e.data.length > 9000) return; this.tell(r.h, { g: id, m: e.data }) });
   }
+  // a game room for friends whose phones cannot reach each other directly: passes game messages between the host and up to 6 guests
+  room(ws, code, host) {
+    let r = this.R.get(code); const bucket = (n, per) => { let k = n, a = Date.now(); return () => { const t = Date.now(); k = Math.min(n, k + (t - a) * per / 1000); a = t; return --k >= 0 } };
+    if (host) {
+      if (r || this.R.size >= 80) { ws.close(4010, 'busy'); return }
+      r = { h: ws, g: new Map(), n: 0 }; this.R.set(code, r); const free = bucket(160, 60);
+      const end = () => { clearTimeout(r.t); if (this.R.get(code) === r) this.R.delete(code); for (const s of [r.h, ...r.g.values()]) try { s.close(4011, 'end') } catch { } };
+      r.t = setTimeout(end, 3 * 3600e3); ws.addEventListener('close', end); ws.addEventListener('error', end);
+      ws.addEventListener('message', e => { if (!free() || typeof e.data !== 'string' || e.data.length > 16000) return; let m; try { m = JSON.parse(e.data) } catch { return } if (!m) return;
+        if (m.a) { const s = JSON.stringify(m.m); for (const [id, w] of r.g) if (id !== m.x) this.tell(w, s); return } const w = r.g.get(m.g); if (!w) return; if (m.x) try { w.close(4009, 'kick') } catch { } else this.tell(w, m.m) });
+      this.tell(ws, { ok: 1 }); return
+    }
+    if (!r || r.g.size >= 7) { ws.close(4012, 'none'); return }
+    const id = ++r.n, free = bucket(80, 30); r.g.set(id, ws); this.tell(ws, { rl: id }); this.tell(r.h, { j: id });
+    const gone = () => { if (r.g.delete(id)) this.tell(r.h, { l: id }) }; ws.addEventListener('close', gone); ws.addEventListener('error', gone);
+    ws.addEventListener('message', e => { if (!free() || typeof e.data !== 'string' || e.data.length > 4000) return; let m; try { m = JSON.parse(e.data) } catch { return } this.tell(r.h, { g: id, m }) });
+  }
+  // friends: a player is seen only by someone who is on their list and has them on theirs
+  mates(p) { const L = []; if (p.pub) for (const f of p.fl) { const q = this.F.get(f); if (q && q !== p && q.fl.has(p.pub)) L.push(q) } return L }
+  sendMates(p) { this.tell(p.ws, { t: 'frs', l: this.mates(p).map(q => ({ id: q.pub, n: q.fn, s: q.st.s || 'menu', m: q.st.mode || '', room: q.st.s === 'menu' && /^\d{5}$/.test(q.st.room || '') ? q.st.room : '' })) }) }
+  asks(p) { this.tell(p.ws, { t: 'freq', l: this.sql.exec('SELECT b id,n FROM fq WHERE a=? ORDER BY t DESC LIMIT 20', p.pub).toArray() }) }
+  async social(p, m, ip) {
+    const ID = /^[0-9a-f]{12}$/;
+    if (m.t === 'fr' && /^[0-9a-f]{32}$/.test(m.k || '') && Array.isArray(m.l)) {
+      const pub = (await sha('friend' + m.k)).slice(0, 12), old = p.pub ? this.mates(p) : []; if (!this.P.has(p.ws)) return;
+      p.pub = pub; p.fn = clean(m.n, 14).replace(/\n/g, ' ') || 'שחקן'; p.fl = new Set(m.l.filter(x => ID.test(x)).slice(0, 60)); this.F.set(pub, p); this.tell(p.ws, { t: 'me', id: pub }); this.sendMates(p); this.asks(p); for (const q of new Set([...old, ...this.mates(p)])) this.sendMates(q)
+    } else if (!p.pub) return;
+    else if (m.t === 'fadd' && ID.test(m.to || '') && m.to !== p.pub) {
+      if (!this.rate('fadd' + ip, 30, 3600e3)) return; this.sql.exec('DELETE FROM fq WHERE t<?', Date.now() - 14 * 864e5); if (this.sql.exec('SELECT COUNT(*) n FROM fq WHERE a=?', m.to).one().n >= 20) return;
+      this.sql.exec('INSERT OR REPLACE INTO fq VALUES(?,?,?,?)', m.to, p.pub, p.fn, Date.now()); const q = this.F.get(m.to); if (q) this.asks(q)
+    } else if (m.t === 'fdel' && ID.test(m.id || '')) this.sql.exec('DELETE FROM fq WHERE a=? AND b=?', p.pub, m.id);
+    else if (m.t === 'inv' && /^\d{5}$/.test(m.code || '')) { const q = this.mates(p).find(q => q.pub === m.to); if (q && this.rate('inv' + p.pub, 12, 60000)) this.tell(q.ws, { t: 'inv', id: p.pub, n: p.fn, code: m.code }) }
+  }
+  lobbies() { return { t: 'lobs', on: this.lobOn ? 1 : 0, l: this.lobOn ? [...this.P.values()].filter(p => p.lob && Date.now() - p.lob.at < 25000).map(p => ({ code: p.lob.code, fl: p.lob.fl, g: p.lob.g, n: p.lob.n, nk: p.lob.nk })).slice(0, 40) : [] } }
   play(ws, ip) {
     if ([...this.P.values()].filter(p => p.ip === ip).length >= 12) { ws.close(4008, 'many'); return }
-    const p = { id: 'p' + (++this.n).toString(36), ip, nick: '👻', since: Date.now(), seen: Date.now(), st: {}, watch: new Set(), tok: 20, tt: Date.now() }; this.P.set(ws, p);
+    const p = { ws, fl: new Set(), pub: '', fn: '', lob: null, id: 'p' + (++this.n).toString(36), ip, nick: '👻', since: Date.now(), seen: Date.now(), st: {}, watch: new Set(), tok: 20, tt: Date.now() }; this.P.set(ws, p);
     this.peak = Math.max(this.peak, this.P.size); if (this.P.size > this.peakAll) { this.peakAll = this.P.size; this.put('peak', this.peakAll) }
     this.tell(ws, this.evNow()); this.count('visit', 'all');
-    const gone = () => this.P.delete(ws); ws.addEventListener('close', gone); ws.addEventListener('error', gone);
+    const gone = () => { if (!this.P.delete(ws)) return; const L = this.mates(p); if (this.F.get(p.pub) === p) this.F.delete(p.pub); L.forEach(q => this.sendMates(q)) }; ws.addEventListener('close', gone); ws.addEventListener('error', gone);
     ws.addEventListener('message', e => {
       const t = Date.now(); p.tok = Math.min(20, p.tok + (t - p.tt) / 250); p.tt = t; if (--p.tok < 0 || typeof e.data !== 'string' || e.data.length > 9000) return;
       let m; try { m = JSON.parse(e.data) } catch { return } if (!m || typeof m !== 'object') return; p.seen = t;
       if (m.t === 'st') {
         if (m.nick != null) p.nick = clean(m.nick, 14).replace(/\n/g, ' ') || '👻';
+        const was = p.st.s + '|' + p.st.room;
         p.st = { mode: clean(m.mode, 12), lv: int(m.lv, 0, 999), df: int(m.df, 0, 3), s: ['menu', 'play', 'over'].includes(m.s) ? m.s : 'menu', el: int(m.el, 0, 99999), keys: int(m.keys, 0, 4), fear: int(m.fear, 0, 100), bat: int(m.bat, 0, 100), lang: m.lang === 'en' ? 'en' : 'he', dev: m.dev ? 1 : 0, room: /^[A-Za-z0-9]{3,8}$/.test(m.room || '') ? m.room : '' };
+        if (p.pub && was !== p.st.s + '|' + p.st.room) this.mates(p).forEach(q => this.sendMates(q));
       } else if (m.t === 'ev') { const v = clean(m.v, 24).replace(/[\n|]/g, ' '); if (EVK.has(m.k) && v) this.count(m.k, v) }
       else if (m.t === 'pos') { for (const a of p.watch) this.A.has(a) ? this.tell(a, { t: 'pos', id: p.id, d: m.d }) : p.watch.delete(a); if (!p.watch.size) this.tell(ws, { t: 'watch', on: 0 }) }
+      else if (m.t === 'lobs') this.tell(ws, this.lobbies());
+      else if (m.t === 'lob') p.lob = this.lobOn && !m.off && /^\d{5}$/.test(m.code || '') && Array.isArray(m.nk) ? { code: m.code, fl: int(m.fl, 1, 3), g: ['coop', 'traitor', 'hide'].includes(m.g) ? m.g : 'coop', n: int(m.n, 1, 7), nk: [int(m.nk[0], 0, 99), int(m.nk[1], 0, 99), int(m.nk[2], 1, 99)], at: t } : null;
+      else if (['fr', 'fadd', 'fdel', 'inv'].includes(m.t)) this.social(p, m, ip).catch(() => { });
       else if (m.t === 'ack') for (const a of this.A) this.tell(a, { t: 'ack', id: p.id, nick: p.nick, c: clean(m.c, 12), ok: m.ok ? 1 : 0 });
     });
   }
@@ -105,6 +144,7 @@ export class Hub extends DurableObject {
       if (m.t === 'cmd' && CMDS.has(m.c)) { const a = clean(m.a, 140); to.forEach(([s]) => this.tell(s, { t: 'cmd', c: m.c, a })); this.log(m.c + (a ? ' "' + a + '"' : '') + ' → ' + who()); this.tell(ws, { t: 'sent', c: m.c, n: to.length }) }
       else if (m.t === 'ev') { const mult = int(m.mult, 1, 5), min = int(m.min, 1, 720); this.ev = { mult, txt: clean(m.txt, 80), until: Date.now() + min * 60000 }; this.put('ev', JSON.stringify(this.ev)); for (const s of this.P.keys()) this.tell(s, this.evNow()); this.log('אירוע ×' + mult + ' ל-' + min + ' דק׳'); this.beat() }
       else if (m.t === 'evoff') { this.ev = null; this.put('ev', 'null'); for (const s of this.P.keys()) this.tell(s, this.evNow()); this.log('האירוע נעצר'); this.beat() }
+      else if (m.t === 'lobby') { this.lobOn = !!m.on; this.put('lobby', this.lobOn ? '1' : '0'); this.log(this.lobOn ? 'הלובי המשותף נפתח' : 'הלובי המשותף נסגר'); if (!this.lobOn) for (const p of this.P.values()) p.lob = null; this.beat() }
       else if (m.t === 'kick' && m.to !== 'all') { to.forEach(([s, p]) => { this.block.set(p.ip, Date.now() + 3600e3); this.tell(s, { t: 'kick' }); this.P.delete(s); setTimeout(() => { try { s.close(4009, 'kick') } catch { } }, 300) }); this.log('הוצא → ' + who()); this.beat() }
       else if (m.t === 'nick') { to.forEach(([s, p]) => { p.nick = '👻 ' + p.id; this.tell(s, { t: 'nick' }) }); this.beat() }
       else if (m.t === 'watch') { for (const [s, p] of this.P) { if (p.watch.delete(ws) && !p.watch.size) this.tell(s, { t: 'watch', on: 0 }) } if (m.on) to.slice(0, 1).forEach(([s, p]) => { p.watch.add(ws); this.tell(s, { t: 'watch', on: 1 }) }) }
