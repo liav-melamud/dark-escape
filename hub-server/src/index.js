@@ -124,7 +124,7 @@ export class Hub extends DurableObject {
     } else if (m.t === 'fdel' && ID.test(m.id || '')) this.sql.exec('DELETE FROM fq WHERE a=? AND b=?', p.pub, m.id);
     else if (m.t === 'inv' && /^\d{5}$/.test(m.code || '')) { const q = this.mates(p).find(q => q.pub === m.to); if (q && this.rate('inv' + p.pub, 12, 60000)) this.tell(q.ws, { t: 'inv', id: p.pub, n: p.fn, code: m.code }) }
   }
-  lobbies() { return { t: 'lobs', on: this.lobOn ? 1 : 0, l: this.lobOn ? [...this.P.values()].filter(p => p.lob && Date.now() - p.lob.at < 25000).map(p => ({ code: p.lob.code, fl: p.lob.fl, g: p.lob.g, n: p.lob.n, nk: p.lob.nk })).slice(0, 40) : [] } }
+  lobbies() { return { t: 'lobs', on: this.lobOn ? 1 : 0, l: this.lobOn ? [...this.P.values()].filter(p => p.lob && Date.now() - p.lob.at < 25000).map(p => ({ code: p.lob.code, fl: p.lob.fl, df: p.lob.df, g: p.lob.g, n: p.lob.n, nk: p.lob.nk })).slice(0, 40) : [] } }
   play(ws, ip, cc) {
     if ([...this.P.values()].filter(p => p.ip === ip).length >= 12) { ws.close(4008, 'many'); return }
     const p = { ws, fl: new Set(), pub: '', fn: '', lob: null, cc, id: 'p' + (++this.n).toString(36), ip, nick: '👻', since: Date.now(), seen: Date.now(), st: {}, watch: new Set(), tok: 20, tt: Date.now() }; this.P.set(ws, p);
@@ -142,7 +142,7 @@ export class Hub extends DurableObject {
       } else if (m.t === 'ev') { const v = clean(m.v, 24).replace(/[\n|]/g, ' '); if (EVK.has(m.k) && v) this.count(m.k, v) }
       else if (m.t === 'pos') { for (const a of p.watch) this.A.has(a) ? this.tell(a, { t: 'pos', id: p.id, d: m.d }) : p.watch.delete(a); if (!p.watch.size) this.tell(ws, { t: 'watch', on: 0 }) }
       else if (m.t === 'lobs') this.tell(ws, this.lobbies());
-      else if (m.t === 'lob') p.lob = this.lobOn && !m.off && /^\d{5}$/.test(m.code || '') && Array.isArray(m.nk) ? { code: m.code, fl: int(m.fl, 1, 3), g: ['coop', 'traitor', 'hide'].includes(m.g) ? m.g : 'coop', n: int(m.n, 1, 7), nk: [int(m.nk[0], 0, 99), int(m.nk[1], 0, 99), int(m.nk[2], 1, 99)], at: t } : null;
+      else if (m.t === 'lob') p.lob = this.lobOn && !m.off && /^\d{5}$/.test(m.code || '') && Array.isArray(m.nk) ? { code: m.code, fl: int(m.fl, 1, 5), df: m.df == null ? null : int(m.df, 0, 3), g: ['coop', 'traitor', 'hide'].includes(m.g) ? m.g : 'coop', n: int(m.n, 1, 7), nk: [int(m.nk[0], 0, 99), int(m.nk[1], 0, 99), int(m.nk[2], 1, 99)], at: t } : null;
       else if (['fr', 'fadd', 'fdel', 'inv'].includes(m.t)) this.social(p, m, ip).catch(() => { });
       else if (m.t === 'ack') for (const a of this.A) this.tell(a, { t: 'ack', id: p.id, nick: p.nick, c: clean(m.c, 12), ok: m.ok ? 1 : 0 });
     });
