@@ -37,7 +37,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (u.pathname === '/') return new Response('dark-escape hub ok' + ((env.ADMIN_KEY || '').length < 12 ? ' (ADMIN_KEY missing or too short)' : ''));
     if (!ok) return J({ e: 'origin' }, 403);
-    if (!/^\/(play|admin|acc\/(new|in|save|del|out|g|gnew|glink)|d\/[a-z0-9]{10}|r\/\d{5})$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
+    if (!/^\/(play|admin|acc\/(new|in|save|del|out|ren|g|gnew|glink)|d\/[a-z0-9]{10}|r\/\d{5})$/.test(u.pathname)) return J({ e: 'path' }, 404, cors);
     const r = await env.HUB.get(env.HUB.idFromName('main')).fetch(req);
     if (r.status === 101) return r;
     const h = new Headers(r.headers); for (const k in cors) h.set(k, cors[k]);
@@ -199,6 +199,12 @@ export class Hub extends DurableObject {
     if (!await auth(row)) { this.rate('bad' + name, 10, 600000); return J({ e: 'login' }, 401) }
     if (op === 'in') return J({ ok: 1, data: JSON.parse(row.data), upd: row.upd, g: this.sql.exec('SELECT 1 FROM g WHERE name=?', name).toArray().length });
     if (op === 'save' && data) { this.sql.exec('UPDATE u SET data=?,upd=? WHERE name=?', data, Date.now(), name); return J({ ok: 1 }) }
+    if (op === 'ren') {
+      const to = String(m.to || '').normalize('NFC').toLowerCase(), goog = this.sql.exec('SELECT 1 FROM g WHERE name=?', name).toArray().length; if (!/^[\p{L}\p{N}_-]{3,14}$/u.test(to)) return J({ e: 'bad' }, 400);
+      const salt = crypto.randomUUID(), isK = /^[0-9a-f]{64}$/.test(m.nkey || ''); if (!isK && row.h !== 'google' && !goog) return J({ e: 'bad' }, 400); if (!this.rate('ren' + ip, 6, 3600e3)) return J({ e: 'rate' }, 429);
+      const h = isK ? await sha(salt + m.nkey) : 'google'; if (this.sql.exec('SELECT 1 FROM u WHERE name=?', to).toArray().length) return J({ e: 'taken' }, 409);
+      this.sql.exec('UPDATE u SET name=?,salt=?,h=?,upd=? WHERE name=?', to, salt, h, Date.now(), name); this.sql.exec('UPDATE g SET name=? WHERE name=?', to, name); this.sql.exec('UPDATE tk SET name=? WHERE name=?', to, name); return J({ ok: 1, name: to })
+    }
     if (op === 'out') { this.sql.exec('DELETE FROM tk WHERE h=? AND name=?', await sha('tk' + m.key), name); return J({ ok: 1 }) }
     if (op === 'del') { this.sql.exec('DELETE FROM u WHERE name=?', name); this.sql.exec('DELETE FROM g WHERE name=?', name); this.sql.exec('DELETE FROM tk WHERE name=?', name); return J({ ok: 1 }) }
     return J({ e: 'op' }, 400);
