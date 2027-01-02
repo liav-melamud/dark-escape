@@ -3444,7 +3444,7 @@ const REAL=(()=>{let tr=null,cur=-1,lt=0,fk=0,nx=0,on=false,sh=0,shT=0,fl0=0;
  return{tick,btn,shake,flash(t){fl0=t},get on(){return on},get cur(){return cur},off(){if(tr){put(0);tr.stop();tr=null}}}})();
 addEventListener('pagehide',()=>REAL.off());
 // ---------- the 4D chair: the computer shakes the gamepad and the loudspeakers, and a phone beside the player trembles, whispers and lights up ----------
-const D4X=(()=>{let peer=null,con=null,code='',ui=null,lastB=0,lf=0,rT=0,cnt=0;const up=()=>!!(con&&con.open),tx=o=>{if(up())try{con.send(o)}catch(e){}};
+const D4X=(()=>{let peer=null,con=null,code=(()=>{try{return(sessionStorage.getItem('esc_4d')||'').replace(/\D/g,'').slice(0,8)}catch(e){return''}})(),ui=null,lastB=0,lf=0,rT=0,cnt=0;const up=()=>!!(con&&con.open),tx=o=>{if(up())try{con.send(o)}catch(e){}};
  const NEAR=/^(whisper|earwhisper|breath|n_mwhis|phone|n_phone|n_pound|laugh|sob|n_musicbox|mimic1|help|see|n_claws|creak|glass|n_bone)$/;
  function shake(p){const L=Array.isArray(p)?p:[p],ms=L.reduce((a,b,i)=>i%2?a:a+b,0),top=Math.max(...L.filter((x,i)=>!(i%2)));if(top<28)return;
   try{for(const g1 of navigator.getGamepads?.()||[]){const a=g1&&g1.vibrationActuator;a&&a.playEffect&&a.playEffect('dual-rumble',{duration:Math.min(900,ms+60),strongMagnitude:Math.min(1,top/260),weakMagnitude:Math.min(1,top/160)})}}catch(e){}
@@ -3460,13 +3460,14 @@ const D4X=(()=>{let peer=null,con=null,code='',ui=null,lastB=0,lf=0,rT=0,cnt=0;c
  // what comes back from the phone: a shake, or somebody who answered the call
  function back(d){if(!d||typeof d!='object')return;if(d.k=='sh')REAL.shake(1);else if(d.k=='ans'&&started&&!over){if(d.a){setTimeout(()=>{if(over)return;S('whisper',{pos:around(1.5,2.5),vol:1.6,ref:2});if(C2.on&&!C2.MIM.av)C2.MIM.T0=.1;else attract(P.x,P.z)},2600)}else S('laugh',{pos:around(3,5),vol:1,ref:2})}}
  const link=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'4d.html'+(document.documentElement.lang=='en'?'?en':'')+'#'+code;
- async function open(){code=code||String(Math.floor(Math.random()*9e7)+1e7);QRC.show(link(),'📱 כיסא 4D');const d=document.querySelector('.pan:last-of-type')||[...document.querySelectorAll('.pan')].pop();const q=d&&d.querySelector('p');if(q)q.textContent='סורקים עם הטלפון, לוחצים "להתחבר" ושמים אותו ליד הרגל או מאחורי הגב. הפנס שלו יעבוד יחד עם המשחק, והמסך יהיה סורק.';ui=d;if(peer)return;
-  try{await loadPeer();peer=new Peer('darkesc-4d-'+code,{debug:0,config:ICE});peer.on('connection',c=>{con=c;c.on('data',back);c.on('open',()=>{toast('📳 הטלפון מחובר! כיסא 4D פועל');ui&&ui.remove();btns();tx({v:[120,80,120]})});c.on('close',()=>{if(con==c){con=null;toast('📱 הטלפון התנתק');btns()}})});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});peer.on('error',e=>{if(e.type=='unavailable-id'){code='';peer=null}})}catch(e){toast('אין חיבור לשרת כרגע. נסה שוב עוד רגע');peer=null}}
+ async function open(){code=code||String(Math.floor(Math.random()*9e7)+1e7);QRC.show(link(),'📱 כיסא 4D');const d=document.querySelector('.pan:last-of-type')||[...document.querySelectorAll('.pan')].pop();const q=d&&d.querySelector('p');if(q)q.textContent='סורקים עם הטלפון, לוחצים "להתחבר" ושמים אותו ליד הרגל או מאחורי הגב. הפנס שלו יעבוד יחד עם המשחק, והמסך יהיה סורק.';ui=d;host()}
+ async function host(){if(peer)return;
+  try{await loadPeer();peer=new Peer('darkesc-4d-'+code,{debug:0,config:ICE});peer.on('connection',c=>{con=c;c.on('data',back);c.on('open',()=>{toast('📳 הטלפון מחובר! כיסא 4D פועל');try{sessionStorage.setItem('esc_4d',code)}catch(e){}ui&&ui.remove();btns();tx({v:[120,80,120]})});c.on('close',()=>{if(con==c){con=null;toast('📱 הטלפון התנתק');btns()}})});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});peer.on('error',e=>{if(e.type=='unavailable-id'){peer=null;setTimeout(host,2500)}})}catch(e){toast('אין חיבור לשרת כרגע. נסה שוב עוד רגע');peer=null}}
  const B=[];function btns(){B.forEach(b=>{b.querySelector('b').textContent=up()?'📳 כיסא 4D מחובר':'📱 כיסא 4D';b.classList.toggle('on',up())})}
  function btn(){const b=document.createElement('button');b.type='button';b.className='d4b';b.innerHTML='<svg viewBox="0 0 90 50" aria-hidden="true"><rect width="90" height="50" rx="8" fill="#10131c"/><rect x="8" y="8" width="38" height="25" rx="2" fill="#5a2ac0"/><rect x="4" y="34" width="46" height="4" rx="2" fill="#8a93a5"/><g class="d4p"><rect x="61" y="10" width="17" height="31" rx="3" fill="#e8ecf4"/><rect x="63" y="14" width="13" height="21" fill="#b3202a"/></g><g stroke="#ffd36a" stroke-width="2.4" fill="none" stroke-linecap="round" class="pfl"><path d="M56 17q-3 8 0 16M83 17q3 8 0 16"/></g></svg><span><b></b><i>פנס אמיתי, סורק מפלצות, רטט, לחישות ושיחות</i></span>';b.onclick=open;B.push(b);btns();return b}
- return{shake,snd,tx,tick(dt){tick(dt);scan(dt)},call(){cT=0},btn,open,get up(){return up()},get code(){return code}}})();
+ return{shake,snd,tx,tick(dt){tick(dt);scan(dt)},call(){cT=0},btn,open,host,get up(){return up()},get code(){return code}}})();
 if(MODE!='prank'){const r0=document.querySelector('.shpb.c_vp')||$('go').closest('.row');r0.after(pureTouch?REAL.btn():D4X.btn())}
-window.D4S=D4X.shake;
+window.D4S=D4X.shake;if(D4X.code.length==8)D4X.host();
 setTimeout(()=>{PARTY.offer();PARTY.meet()},0);
 mpInit();
 const LPOOL=(()=>{const N=QL==2?8:HQ?touch?4:6:3,S=[],SP=[],C=new THREE.Color(),V=new THREE.Vector3(),F2=new THREE.Vector3();let fr=0;
