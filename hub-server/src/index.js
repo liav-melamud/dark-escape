@@ -10,6 +10,7 @@ const clean = (s, n) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N}\p
 const int = (v, a, b) => Math.min(b, Math.max(a, Math.floor(+v) || 0));
 const CMDS = new Set(('flick drunk revers fog red heavy steal tiny tall spin disco gray upside parade peek tele take fakewin storm dog gurney crowd roar dark alarm send ghost scare quake mirror giant mini fast drain call whisper knock laugh pet doors wake ' +
   'bat life heal bottle flare gren stam calm freeze invis hint key light slow safe pts gift gate msg speak').split(' '));
+const BUG = { stuck: 'נתקע ולא יכול לזוז', black: 'מסך שחור', mon: 'מפלצת נתקעה', gun: 'הרובה לא עבד', lag: 'לאגים', snd: 'אין סאונד', mp: 'חבר לא הצליח להצטרף', hard: 'קשה מדי', easy: 'קל מדי' };
 const EVK = new Set(['start', 'catch', 'end', 'floor', 'min', 'dev', 'lang', 'gift']);
 const day = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
 
@@ -140,6 +141,7 @@ export class Hub extends DurableObject {
         p.st = { mode: clean(m.mode, 12), lv: int(m.lv, 0, 999), df: int(m.df, 0, 3), s: ['menu', 'play', 'over'].includes(m.s) ? m.s : 'menu', el: int(m.el, 0, 99999), keys: int(m.keys, 0, 4), fear: int(m.fear, 0, 100), bat: int(m.bat, 0, 100), lang: m.lang === 'en' ? 'en' : 'he', dev: m.dev ? 1 : 0, room: /^[A-Za-z0-9]{3,8}$/.test(m.room || '') ? m.room : '' };
         if (p.pub && was !== p.st.s + '|' + p.st.room) this.mates(p).forEach(q => this.sendMates(q));
       } else if (m.t === 'ev') { const v = clean(m.v, 24).replace(/[\n|]/g, ' '); if (EVK.has(m.k) && v) this.count(m.k, v) }
+      else if (m.t === 'bug') { if (Object.hasOwn(BUG, m.k) && this.rate('bug' + ip, 8, 3600e3)) { this.log('🐞 ' + p.nick + ': ' + BUG[m.k] + ' · צ׳פטר 3 קומה ' + int(m.f, 1, 4) + ' · ' + (m.dev ? 'טלפון' : 'מחשב') + ' · ' + int(m.fps, 0, 240) + ' תמונות בשנייה'); this.count('bug', m.k) } }
       else if (m.t === 'pos') { for (const a of p.watch) this.A.has(a) ? this.tell(a, { t: 'pos', id: p.id, d: m.d }) : p.watch.delete(a); if (!p.watch.size) this.tell(ws, { t: 'watch', on: 0 }) }
       else if (m.t === 'lobs') this.tell(ws, this.lobbies());
       else if (m.t === 'lob') p.lob = this.lobOn && !m.off && /^\d{5}$/.test(m.code || '') && Array.isArray(m.nk) ? { code: m.code, fl: int(m.fl, 1, 5), df: m.df == null ? null : int(m.df, 0, 3), g: ['coop', 'traitor', 'hide'].includes(m.g) ? m.g : 'coop', n: int(m.n, 1, 7), nk: [int(m.nk[0], 0, 99), int(m.nk[1], 0, 99), int(m.nk[2], 1, 99)], at: t } : null;
